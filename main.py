@@ -462,6 +462,21 @@ FREE_QUIZ_LIMIT = _env_free_limit("FREE_QUIZ_LIMIT", 3)
 FREE_PUBLIC_LIMIT = _env_free_limit("FREE_PUBLIC_LIMIT", 3)
 FREE_FLASHCARD_LIMIT = _env_free_limit("FREE_FLASHCARD_LIMIT", 3)
 
+# Suratdagi test savollariga javob topish — tarif/bepul limitlari Railway Variables orqali.
+PHOTO_SOLVER_ENABLED = os.getenv("PHOTO_SOLVER_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
+PHOTO_SOLVER_FREE_LIMIT = _env_free_limit("PHOTO_SOLVER_FREE_LIMIT", 1)
+PHOTO_SOLVER_PERIOD_DAYS = _env_positive_int("PHOTO_SOLVER_PERIOD_DAYS", 30)
+PHOTO_SOLVER_TARIFF_LIMITS = {
+    "daily": _env_positive_int("PHOTO_SOLVER_LIMIT_DAILY", 3, minimum=0),
+    "weekly": _env_positive_int("PHOTO_SOLVER_LIMIT_WEEKLY", 12, minimum=0),
+    "monthly": _env_positive_int("PHOTO_SOLVER_LIMIT_MONTHLY", 30, minimum=0),
+    "teachers": _env_positive_int("PHOTO_SOLVER_LIMIT_TEACHERS", 50, minimum=0),
+}
+PHOTO_SOLVER_MAX_FILE_MB = max(1, min(15, int(os.getenv("PHOTO_SOLVER_MAX_FILE_MB", "8"))))
+PHOTO_SOLVER_MAX_QUESTIONS = max(1, min(50, int(os.getenv("PHOTO_SOLVER_MAX_QUESTIONS", "20"))))
+logging.info("Suratdan test yechish sozlamalari Railway'dan yuklandi | faol=%s | bepul=%s/%s kun | tarif_limitlari=%s | rasm_limit=%s MB | savol_limit=%s",
+             PHOTO_SOLVER_ENABLED, PHOTO_SOLVER_FREE_LIMIT, PHOTO_SOLVER_PERIOD_DAYS, PHOTO_SOLVER_TARIFF_LIMITS, PHOTO_SOLVER_MAX_FILE_MB, PHOTO_SOLVER_MAX_QUESTIONS)
+
 def format_free_limit(limit, lang="uz"):
     if limit == -1:
         return {"uz": "Cheksiz", "ru": "Безлимитно", "en": "Unlimited"}.get(lang, "Cheksiz")
@@ -3424,6 +3439,152 @@ def read_root(request: Request):
     return response
 
 
+# --- SURATDAGI TESTNI GEMINI VISION ORQALI YECHISH ---
+def _photo_solver_cycle_and_limit(user_id: int):
+    conn = _connect_db()
+    try:
+        row = conn.execute("SELECT created_at,status,plan_key,premium_until FROM users WHERE user_id=?", (int(user_id),)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Foydalanuvchi bazadan topilmadi.")
+        created_at, status, plan_key, premium_until = row
+        now = int(time.time())
+        if is_active_paid_status(status or "", premium_until or 0):
+            plan = get_plan_key(status or "", plan_key or "")
+            return f"premium:{plan}:{int(premium_until or 0)}", int(PHOTO_SOLVER_TARIFF_LIMITS.get(plan, 0)), True
+        period = max(1, PHOTO_SOLVER_PERIOD_DAYS) * 86400
+        anchor = int(created_at or now)
+        cycle_no = max(0, (now - anchor) // period)
+        cycle_start = anchor + cycle_no * period
+        return f"free:{cycle_start}", int(PHOTO_SOLVER_FREE_LIMIT), False
+    finally:
+        conn.close()
+
+
+def _photo_solver_usage(user_id: int):
+    cycle, limit, paid = _photo_solver_cycle_and_limit(user_id)
+    conn = _connect_db()
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS photo_solver_usage (user_id INTEGER NOT NULL, cycle_key TEXT NOT NULL, used_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, PRIMARY KEY(user_id,cycle_key))")
+        row = conn.execute("SELECT used_count FROM photo_solver_usage WHERE user_id=? AND cycle_key=?", (int(user_id), cycle)).fetchone()
+        used = int(row[0] or 0) if row else 0
+        return {"limit":limit,"used":used,"remaining":None if limit == -1 else max(0,limit-used),"paid":paid}
+    finally:
+        conn.close()
+
+
+@app.get("/api/photo-solver/status")
+def api_photo_solver_status(request: Request, user_id: int):
+    if getattr(request.state, "telegram_user_id", None) != int(user_id):
+        raise HTTPException(status_code=403, detail="Telegram foydalanuvchi ID mos kelmadi")
+    return {"status":"ok", **_photo_solver_usage(user_id)}
+
+
+@app.post("/api/photo-solver/solve")
+def api_photo_solver_solve(request: Request, user_id: int = Form(...), image_file: UploadFile = File(...)):
+    if getattr(request.state, "telegram_user_id", None) != int(user_id):
+        raise HTTPException(status_code=403, detail="Telegram foydalanuvchi ID mos kelmadi")
+    if not PHOTO_SOLVER_ENABLED:
+        raise HTTPException(status_code=503, detail="Suratdan test yechish xizmati vaqtincha o‘chirilgan.")
+    if not GOOGLE_API_KEYS:
+        raise HTTPException(status_code=503, detail="AI xizmati sozlanmagan.")
+    mime = (image_file.content_type or "").lower()
+    if mime not in {"image/jpeg", "image/png", "image/webp"}:
+        raise HTTPException(status_code=415, detail="JPG, PNG yoki WEBP rasm yuboring.")
+    raw = image_file.file.read(PHOTO_SOLVER_MAX_FILE_MB * 1024 * 1024 + 1)
+    if not raw:
+        raise HTTPException(status_code=400, detail="Rasm bo‘sh.")
+    if len(raw) > PHOTO_SOLVER_MAX_FILE_MB * 1024 * 1024:
+        raise HTTPException(status_code=413, detail=f"Rasm hajmi {PHOTO_SOLVER_MAX_FILE_MB} MB limitdan oshdi.")
+
+    cycle, limit, paid = _photo_solver_cycle_and_limit(user_id)
+    conn = _connect_db(timeout=30)
+    job_id = uuid.uuid4().hex
+    reserved = False
+    try:
+        conn.execute("PRAGMA busy_timeout=30000")
+        conn.execute("CREATE TABLE IF NOT EXISTS photo_solver_usage (user_id INTEGER NOT NULL, cycle_key TEXT NOT NULL, used_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, PRIMARY KEY(user_id,cycle_key))")
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT used_count FROM photo_solver_usage WHERE user_id=? AND cycle_key=?", (int(user_id), cycle)).fetchone()
+        used = int(row[0] or 0) if row else 0
+        if limit != -1 and used >= limit:
+            conn.rollback()
+            logging.info("Suratdan test yechish limiti tugadi | foydalanuvchi=%s | tarif=%s | ishlatilgan=%s/%s", user_id, "premium" if paid else "bepul", used, limit)
+            raise HTTPException(status_code=402, detail="Suratdan test yechish limitingiz tugagan.")
+        conn.execute("INSERT INTO photo_solver_usage(user_id,cycle_key,used_count,updated_at) VALUES(?,?,1,?) ON CONFLICT(user_id,cycle_key) DO UPDATE SET used_count=used_count+1,updated_at=excluded.updated_at", (int(user_id), cycle, int(time.time())))
+        conn.commit(); reserved = True
+    except HTTPException:
+        raise
+    except Exception:
+        conn.rollback(); logging.exception("Suratdan test yechish limitini band qilishda xatolik | foydalanuvchi=%s", user_id)
+        raise HTTPException(status_code=500, detail="Limitni tekshirishda xatolik yuz berdi.")
+    finally:
+        conn.close()
+
+    acquired_queue = False
+    acquired_ai = False
+    try:
+        acquired_queue = ai_queue_slots.acquire(timeout=min(AI_TOTAL_TIMEOUT, 180))
+        if not acquired_queue:
+            raise HTTPException(status_code=503, detail="AI navbati band. Birozdan so‘ng qayta urinib ko‘ring.")
+        acquired_ai = gemini_semaphore.acquire(timeout=min(AI_REQUEST_TIMEOUT, 120))
+        if not acquired_ai:
+            raise HTTPException(status_code=503, detail="AI xizmati band. Birozdan so‘ng qayta urinib ko‘ring.")
+        user_lang = get_user_lang(user_id)
+        answer_language = {"uz":"O'zbek tilida", "ru":"Rus tilida", "en":"In English"}.get(user_lang, "O'zbek tilida")
+        prompt = (
+            "Siz test savollarini rasmdan o'qib, ilmiy va ehtiyotkorlik bilan javob beruvchi yordamchisiz. "
+            f"Rasmda ko'ringan savollarni tahlil qiling. Ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta savolga javob bering. "
+            "Har bir savol uchun raqam, savolning qisqa matni, to'g'ri variant harfi (A/B/C/D yoki boshqa ko'ringan belgi), "
+            "variant matni va qisqa izoh yozing. Agar savol yoki variant noaniq bo'lsa, taxmin qilmang; 'Rasmda aniq ko'rinmayapti' deb belgilang. "
+            "Agar testda variantlar bo'lmasa, javobni matn bilan bering. "
+            f"Javob tilini {answer_language} qilib tanlang. Natijani o'qilishi oson oddiy matn ko'rinishida qaytaring, JSON talab qilinmaydi."
+        )
+        start = _next_generation_key_start(len(GOOGLE_API_KEYS))
+        last_error = None
+        answer = None
+        models = list(dict.fromkeys((GEMINI_MODEL, GEMINI_FALLBACK_MODEL)))
+        for model_name in models:
+            for offset in range(min(len(GOOGLE_API_KEYS), 4)):
+                key_index = (start + offset) % len(GOOGLE_API_KEYS)
+                try:
+                    client = genai.Client(api_key=GOOGLE_API_KEYS[key_index], http_options=genai_types.HttpOptions(timeout=min(AI_REQUEST_TIMEOUT, 120)*1000))
+                    response = client.models.generate_content(
+                        model=model_name,
+                        contents=[genai_types.Part.from_bytes(data=raw, mime_type=mime), prompt],
+                        config=genai_types.GenerateContentConfig(temperature=0.1, max_output_tokens=5000),
+                    )
+                    answer = (response.text or "").strip()
+                    if answer: break
+                except Exception as exc:
+                    last_error = exc
+                    status_code = _ai_http_status_code(exc)
+                    logging.warning("Suratdan test yechish Gemini so'rovi bajarilmadi | ish=%s | model=%s | kalit_tartib=%s | http=%s | sabab=%s", job_id, model_name, key_index+1, status_code, _safe_ai_error_text(exc))
+                    if status_code not in (429, 500, 502, 503, 504): break
+            if answer: break
+        if not answer:
+            raise RuntimeError(_safe_ai_error_text(last_error or "Gemini javob bermadi"))
+        logging.info("Suratdan test yechish yakunlandi | foydalanuvchi=%s | ish=%s | javob_belgisi=%s | tarif=%s", user_id, job_id, len(answer), "premium" if paid else "bepul")
+        return {"status":"ok", "answer":answer, "usage":_photo_solver_usage(user_id)}
+    except HTTPException:
+        if reserved:
+            conn2 = _connect_db()
+            try:
+                conn2.execute("UPDATE photo_solver_usage SET used_count=MAX(0,used_count-1),updated_at=? WHERE user_id=? AND cycle_key=?", (int(time.time()),int(user_id),cycle)); conn2.commit()
+            finally: conn2.close()
+        raise
+    except Exception as exc:
+        if reserved:
+            conn2 = _connect_db()
+            try:
+                conn2.execute("UPDATE photo_solver_usage SET used_count=MAX(0,used_count-1),updated_at=? WHERE user_id=? AND cycle_key=?", (int(time.time()),int(user_id),cycle)); conn2.commit()
+            finally: conn2.close()
+        logging.exception("Suratdan test yechish muvaffaqiyatsiz | foydalanuvchi=%s | ish=%s | limit_qaytarildi=%s", user_id, job_id, reserved)
+        raise HTTPException(status_code=502, detail="Rasmdagi savollarni tahlil qilib bo‘lmadi. Limit qaytarildi, qayta urinib ko‘ring.")
+    finally:
+        if acquired_ai: gemini_semaphore.release()
+        if acquired_queue: ai_queue_slots.release()
+
+
 @app.get("/api/tariff-config")
 def get_tariff_config():
     """Mini App uchun Railway'dagi joriy tariflar va ommaga ko'rsatiladigan karta raqami."""
@@ -3437,6 +3598,7 @@ def get_tariff_config():
                 "names": item["names"],
                 "slide_credits": SLIDE_TARIFF_CREDITS.get(key, 0),
                 "referat_limit": REFERAT_TARIFF_LIMITS.get(key, 0),
+                "photo_solver_limit": PHOTO_SOLVER_TARIFF_LIMITS.get(key, 0),
             }
             for key, item in TARIFFS.items()
         },
@@ -3446,12 +3608,14 @@ def get_tariff_config():
             "public": None if FREE_PUBLIC_LIMIT == -1 else FREE_PUBLIC_LIMIT,
             "flashcard": None if FREE_FLASHCARD_LIMIT == -1 else FREE_FLASHCARD_LIMIT,
             "referat": None if REFERAT_FREE_LIMIT == -1 else REFERAT_FREE_LIMIT,
+            "photo_solver": None if PHOTO_SOLVER_FREE_LIMIT == -1 else PHOTO_SOLVER_FREE_LIMIT,
         },
         "free_limits_display": {
             "quiz": {lang: format_free_limit(FREE_QUIZ_LIMIT, lang) for lang in ("uz", "ru", "en")},
             "public": {lang: format_free_limit(FREE_PUBLIC_LIMIT, lang) for lang in ("uz", "ru", "en")},
             "flashcard": {lang: format_free_limit(FREE_FLASHCARD_LIMIT, lang) for lang in ("uz", "ru", "en")},
             "referat": {lang: format_free_limit(REFERAT_FREE_LIMIT, lang) for lang in ("uz", "ru", "en")},
+            "photo_solver": {lang: format_free_limit(PHOTO_SOLVER_FREE_LIMIT, lang) for lang in ("uz", "ru", "en")},
         },
     }
 
