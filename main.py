@@ -533,8 +533,8 @@ def localized_tariff_name(plan_key: str, lang: str) -> str:
 MESSAGES = {
     "uz": {
         "welcome": (
-            "👋 *Salom, {name}!*\n"   
-            "🚀 *Quiz AI — ✨Sun’iy intellekt yordamida ta’lim materiallarini tez va oson tayyorlang!\n\n"
+            "👋 *Salom, {name}!*\n\n"
+            "🎓 *Quiz AI* — ✨Sun’iy intellekt yordamida ta’lim materiallarini tez va oson tayyorlang!.\n\n"
             "📌 *Eslatma:* Premium bo'limida «Tariflarni faollashtirish» tugmasi bosilganda yangi oyna ochiladi. Shu oynadagi «Chekni yuborish» tugmasini bosing — bu sizni botga qaytaradi. Soʻng toʻlov chekini rasm yoki skrinshot shaklida yuboring.\n\n"
             "💬 *Bizning rasmiy guruhimiz:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
             "🔴 *Ilovada test, slaydlar yaratish va Premium olish usullari guruhimizga video shaklida joylashtirilgan, tanishib chiqing.*\n\n"
