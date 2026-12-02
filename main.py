@@ -535,7 +535,7 @@ MESSAGES = {
         "welcome": (
             "👋 *Salom, {name}!*\n\n"
             "🎓 *Quiz AI* — ✨Sun’iy intellekt yordamida ta’lim materiallarini tez va oson tayyorlang!.\n\n"
-            "🔴 *Ilovadan foydalanish Videoqo‘llanmalari rasmiy guruhimizda!👇*\n\n"
+            "🔴 *Ilovadan foydalanish Videoqo‘llanmalari rasmiy guruhimizda!*\n\n"
             "👉 *👥 Videoqo‘llanmalar:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
         ),
         "open_app": "Ilovani ochish 📱",
