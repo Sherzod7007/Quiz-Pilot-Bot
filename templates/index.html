@@ -14999,6 +14999,15 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             const safeName=(file.name||'quiz-photo').replace(/\.[^.]+$/,'');return new File([blob],safeName+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
           }catch(e){return file;}
         }
+        function cleanPhotoSolverAnswer(raw){
+          return String(raw||'')
+            .replace(/\*{1,2}/g,'')
+            .replace(/^\s*[-•]+\s*/gm,'')
+            .replace(/^(\s*)(\d+)[.)]\s+/gm,'$1Savol $2: ')
+            .replace(/[ \t]+\n/g,'\n')
+            .replace(/\n{3,}/g,'\n\n')
+            .trim();
+        }
         async function solveTestFromPhoto(){
           const button=document.getElementById('photo-solver-submit'),status=document.getElementById('photo-solver-status'),result=document.getElementById('photo-solver-result'),t=photoSolverLang();
           if(!photoSolverSelectedFiles.length){status.textContent=t.need;return;}if(photoSolverSelectedFiles.length>PHOTO_SOLVER_CLIENT_MAX){status.textContent=t.tooMany;return;}
@@ -15007,7 +15016,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             const form=new FormData();form.append('user_id',String(userId));prepared.forEach((file)=>form.append('image_files',file,file.name));status.textContent=t.loading;
             const response=await fetch(`${BASE_URL}/api/photo-solver/solve`,{method:'POST',headers:{'X-Telegram-Init-Data':tg.initData},body:form});const data=await response.json();
             if(!response.ok){if(response.status===402)status.textContent=data.detail||t.limit;else status.textContent=data.detail||t.error;return;}
-            result.textContent=data.answer||t.error;result.style.display='block';status.textContent='';photoSolverSelectedFiles=[];renderPhotoSolverSelection();await loadPhotoSolverStatus();
+            result.textContent=cleanPhotoSolverAnswer(data.answer)||t.error;result.style.display='block';status.textContent='';photoSolverSelectedFiles=[];renderPhotoSolverSelection();await loadPhotoSolverStatus();
           }catch(e){status.textContent=t.error;}finally{button.disabled=false;}
         }
 
