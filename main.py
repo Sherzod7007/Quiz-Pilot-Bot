@@ -473,9 +473,11 @@ PHOTO_SOLVER_TARIFF_LIMITS = {
     "teachers": _env_positive_int("PHOTO_SOLVER_LIMIT_TEACHERS", 50, minimum=0),
 }
 PHOTO_SOLVER_MAX_FILE_MB = max(1, min(15, int(os.getenv("PHOTO_SOLVER_MAX_FILE_MB", "8"))))
+PHOTO_SOLVER_MAX_IMAGES = max(1, min(30, int(os.getenv("PHOTO_SOLVER_MAX_IMAGES", "30"))))
+PHOTO_SOLVER_MAX_TOTAL_MB = max(PHOTO_SOLVER_MAX_FILE_MB, min(100, int(os.getenv("PHOTO_SOLVER_MAX_TOTAL_MB", "40"))))
 PHOTO_SOLVER_MAX_QUESTIONS = max(1, min(50, int(os.getenv("PHOTO_SOLVER_MAX_QUESTIONS", "20"))))
-logging.info("Suratdan test yechish sozlamalari Railway'dan yuklandi | faol=%s | bepul=%s/%s kun | tarif_limitlari=%s | rasm_limit=%s MB | savol_limit=%s",
-             PHOTO_SOLVER_ENABLED, PHOTO_SOLVER_FREE_LIMIT, PHOTO_SOLVER_PERIOD_DAYS, PHOTO_SOLVER_TARIFF_LIMITS, PHOTO_SOLVER_MAX_FILE_MB, PHOTO_SOLVER_MAX_QUESTIONS)
+logging.info("Suratdan test yechish sozlamalari Railway'dan yuklandi | faol=%s | bepul=%s/%s kun | tarif_limitlari=%s | rasm_limit=%s MB | bir_jo'natish_max=%s surat | umumiy_hajm=%s MB | savol_limit=%s",
+             PHOTO_SOLVER_ENABLED, PHOTO_SOLVER_FREE_LIMIT, PHOTO_SOLVER_PERIOD_DAYS, PHOTO_SOLVER_TARIFF_LIMITS, PHOTO_SOLVER_MAX_FILE_MB, PHOTO_SOLVER_MAX_IMAGES, PHOTO_SOLVER_MAX_TOTAL_MB, PHOTO_SOLVER_MAX_QUESTIONS)
 
 def format_free_limit(limit, lang="uz"):
     if limit == -1:
@@ -3476,49 +3478,55 @@ def _photo_solver_usage(user_id: int):
 def api_photo_solver_status(request: Request, user_id: int):
     if getattr(request.state, "telegram_user_id", None) != int(user_id):
         raise HTTPException(status_code=403, detail="Telegram foydalanuvchi ID mos kelmadi")
-    return {"status":"ok", **_photo_solver_usage(user_id)}
+    return {"status":"ok", "max_images":PHOTO_SOLVER_MAX_IMAGES, **_photo_solver_usage(user_id)}
 
 
 @app.post("/api/photo-solver/solve")
 def api_photo_solver_solve(
     request: Request,
     user_id: int = Form(...),
-    image_files: List[UploadFile] = File(...),
+    image_files: List[UploadFile] = File(default=[]),
+    image_file: Optional[UploadFile] = File(default=None),
 ):
-    """Bir so'rovda 1–10 ta suratni tahlil qiladi; limit har bir surat uchun sarflanadi."""
+    """Bir so'rovda bir nechta test suratini tahlil qiladi; limit har bir surat uchun sarflanadi."""
     if getattr(request.state, "telegram_user_id", None) != int(user_id):
         raise HTTPException(status_code=403, detail="Telegram foydalanuvchi ID mos kelmadi")
     if not PHOTO_SOLVER_ENABLED:
         raise HTTPException(status_code=503, detail="Suratdan test yechish xizmati vaqtincha o‘chirilgan.")
     if not GOOGLE_API_KEYS:
         raise HTTPException(status_code=503, detail="AI xizmati sozlanmagan.")
-    if not image_files or len(image_files) > 10:
-        raise HTTPException(status_code=400, detail="Bir jo‘natishda 1 tadan 10 tagacha surat yuboring.")
 
+    # Eski Mini App versiyasi image_file yuborsa ham ishlayversin.
+    uploads = [f for f in (image_files or []) if f and f.filename]
+    if image_file and image_file.filename:
+        uploads.append(image_file)
+    if not uploads:
+        raise HTTPException(status_code=400, detail="Kamida bitta surat tanlang.")
+    if len(uploads) > PHOTO_SOLVER_MAX_IMAGES:
+        raise HTTPException(status_code=413, detail=f"Bir jo‘natishda ko‘pi bilan {PHOTO_SOLVER_MAX_IMAGES} ta surat yuborish mumkin.")
+
+    accepted = {"image/jpeg", "image/png", "image/webp"}
     image_parts = []
     total_bytes = 0
-    for image_file in image_files:
-        mime = (image_file.content_type or "").lower()
-        if mime not in {"image/jpeg", "image/png", "image/webp"}:
-            raise HTTPException(status_code=415, detail="Faqat JPG, PNG yoki WEBP rasmlar yuboring.")
-        raw = image_file.file.read(PHOTO_SOLVER_MAX_FILE_MB * 1024 * 1024 + 1)
+    for index, upload in enumerate(uploads, 1):
+        mime = (upload.content_type or "").lower()
+        if mime not in accepted:
+            raise HTTPException(status_code=415, detail=f"{index}-surat JPG, PNG yoki WEBP bo‘lishi kerak.")
+        raw = upload.file.read(PHOTO_SOLVER_MAX_FILE_MB * 1024 * 1024 + 1)
         if not raw:
-            raise HTTPException(status_code=400, detail="Yuborilgan rasmlardan biri bo‘sh.")
+            raise HTTPException(status_code=400, detail=f"{index}-surat bo‘sh.")
         if len(raw) > PHOTO_SOLVER_MAX_FILE_MB * 1024 * 1024:
-            raise HTTPException(status_code=413, detail=f"Har bir rasm hajmi {PHOTO_SOLVER_MAX_FILE_MB} MB limitdan oshmasligi kerak.")
+            raise HTTPException(status_code=413, detail=f"{index}-surat hajmi {PHOTO_SOLVER_MAX_FILE_MB} MB limitdan oshdi.")
         total_bytes += len(raw)
-        image_parts.append(genai_types.Part.from_bytes(data=raw, mime_type=mime))
-
-    # Bir so'rovda ko'p surat yuborilganda ham serverga ortiqcha katta payload tushmasin.
-    max_total_bytes = PHOTO_SOLVER_MAX_FILE_MB * 1024 * 1024 * 10
-    if total_bytes > max_total_bytes:
-        raise HTTPException(status_code=413, detail="Suratlarning umumiy hajmi ruxsat etilgan limitdan oshdi.")
+        if total_bytes > PHOTO_SOLVER_MAX_TOTAL_MB * 1024 * 1024:
+            raise HTTPException(status_code=413, detail=f"Suratlarning umumiy hajmi {PHOTO_SOLVER_MAX_TOTAL_MB} MB dan oshmasligi kerak.")
+        image_parts.append((raw, mime))
 
     image_count = len(image_parts)
     cycle, limit, paid = _photo_solver_cycle_and_limit(user_id)
     conn = _connect_db(timeout=30)
     job_id = uuid.uuid4().hex
-    reserved = False
+    reserved = 0
     try:
         conn.execute("PRAGMA busy_timeout=30000")
         conn.execute("CREATE TABLE IF NOT EXISTS photo_solver_usage (user_id INTEGER NOT NULL, cycle_key TEXT NOT NULL, used_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, PRIMARY KEY(user_id,cycle_key))")
@@ -3527,11 +3535,15 @@ def api_photo_solver_solve(
         used = int(row[0] or 0) if row else 0
         if limit != -1 and used + image_count > limit:
             conn.rollback()
-            logging.info("Suratdan test yechish limiti yetarli emas | foydalanuvchi=%s | tarif=%s | ishlatilgan=%s | so'ralgan_surat=%s | limit=%s", user_id, "pullik" if paid else "bepul", used, image_count, limit)
-            raise HTTPException(status_code=402, detail="Tanlangan suratlar soni qolgan limitingizdan ko‘p.")
-        conn.execute("INSERT INTO photo_solver_usage(user_id,cycle_key,used_count,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id,cycle_key) DO UPDATE SET used_count=used_count+excluded.used_count,updated_at=excluded.updated_at", (int(user_id), cycle, image_count, int(time.time())))
+            logging.info("Suratdan test yechish limiti yetarli emas | foydalanuvchi=%s | kerak=%s | qolgan=%s", user_id, image_count, max(0, limit-used))
+            raise HTTPException(status_code=402, detail=f"Bu jo‘natish uchun {image_count} ta surat krediti kerak. Qolgan limit: {max(0, limit-used)}.")
+        conn.execute(
+            "INSERT INTO photo_solver_usage(user_id,cycle_key,used_count,updated_at) VALUES(?,?,?,?) "
+            "ON CONFLICT(user_id,cycle_key) DO UPDATE SET used_count=used_count+excluded.used_count,updated_at=excluded.updated_at",
+            (int(user_id), cycle, image_count, int(time.time())),
+        )
         conn.commit()
-        reserved = True
+        reserved = image_count
     except HTTPException:
         raise
     except Exception:
@@ -3550,21 +3562,25 @@ def api_photo_solver_solve(
         acquired_ai = gemini_semaphore.acquire(timeout=min(AI_REQUEST_TIMEOUT, 120))
         if not acquired_ai:
             raise HTTPException(status_code=503, detail="AI xizmati band. Birozdan so‘ng qayta urinib ko‘ring.")
-
         user_lang = get_user_lang(user_id)
-        answer_language = {"uz":"O'zbek tilida", "ru":"Rus tilida", "en":"Ingliz tilida"}.get(user_lang, "O'zbek tilida")
+        answer_language = {"uz":"O‘zbek tilida", "ru":"Rus tilida", "en":"In English"}.get(user_lang, "O‘zbek tilida")
+        max_questions = PHOTO_SOLVER_MAX_QUESTIONS * image_count
         prompt = (
-            "Siz test rasmlaridan to'g'ri javoblarni aniqlaydigan aniq va ixcham yordamchisiz. "
-            f"Foydalanuvchi {image_count} ta surat yubordi. Ularni yuborilgan tartibda alohida ko'rib chiqing. "
-            f"Har bir suratdan ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta savolga javob bering. "
-            "Javobni faqat quyidagi ixcham ko'rinishda yozing: 'Surat 1' sarlavhasi, keyin har savol uchun "
-            "'1. B — javob yoki kerakli formula' kabi bitta qisqa qatordan. To'g'ri variant harfi va javob matni/formulasi bo'lsa ko'rsating. "
-            "Uzun savol matnini ko'chirmang. IZOH, tushuntirish, yechim bosqichlari, kirish yoki yakuniy xulosa yozmang. "
-            "Suratlar bo'yicha savol raqamlari alohida 1 dan boshlansin. Agar variant harfi aniq bo'lmasa, javobni qisqa matn/formula bilan bering. "
-            "Markdown belgilari (**), LaTeX dollar belgilari ($) yoki ortiqcha bezak ishlatmang; formulani oddiy o'qiladigan matnda yozing. "
-            "Noaniq yoki o'qilmaydigan savolni 'Aniq ko'rinmayapti' deb belgilang; javobni taxmin qilmang. "
-            f"Javob tili: {answer_language}. Oddiy matn, qisqa va tushunarli formatda qaytaring."
+            "Siz rasmlardagi test savollariga javob topuvchi aniq va qisqa yordamchisiz. "
+            f"Foydalanuvchi {image_count} ta surat yubordi. Ularni yuborilgan tartibda 1-surat, 2-surat va hokazo deb ko'rib chiqing. "
+            f"Har bir suratdan ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta savol, jami ko'pi bilan {max_questions} ta savolga javob bering. "
+            "Natijani suratlar bo'yicha guruhlang va har bir savolni ketma-ket raqamlang. "
+            "HAR BIR SAVOL UCHUN FAQAT javob variantining harfi va juda qisqa javob matnini yozing, masalan: 1) B — y − 5. "
+            "Savol matnini ko'chirmang, yechim bosqichlarini, izohni, tushuntirishni, kirish yoki yakuniy gaplarni umuman yozmang. "
+            "Agar variantlar bo'lmasa, faqat qisqa javobni yozing. Agar suratda javobni aniqlash uchun matn yetarli bo'lmasa, "
+            "shu raqamda 'Aniq ko'rinmayapti' deb yozing va taxmin qilmang. "
+            f"Javob tilini {answer_language} qiling. Faqat oddiy, ixcham ro'yxat qaytaring."
         )
+        contents = []
+        for index, (raw, mime) in enumerate(image_parts, 1):
+            contents.append(f"Surat {index}:")
+            contents.append(genai_types.Part.from_bytes(data=raw, mime_type=mime))
+        contents.append(prompt)
         start = _next_generation_key_start(len(GOOGLE_API_KEYS))
         last_error = None
         answer = None
@@ -3576,8 +3592,8 @@ def api_photo_solver_solve(
                     client = genai.Client(api_key=GOOGLE_API_KEYS[key_index], http_options=genai_types.HttpOptions(timeout=min(AI_REQUEST_TIMEOUT, 120)*1000))
                     response = client.models.generate_content(
                         model=model_name,
-                        contents=[*image_parts, prompt],
-                        config=genai_types.GenerateContentConfig(temperature=0.1, max_output_tokens=5000),
+                        contents=contents,
+                        config=genai_types.GenerateContentConfig(temperature=0.1, max_output_tokens=min(8000, 500 + 250 * image_count)),
                     )
                     answer = (response.text or "").strip()
                     if answer:
@@ -3585,34 +3601,32 @@ def api_photo_solver_solve(
                 except Exception as exc:
                     last_error = exc
                     status_code = _ai_http_status_code(exc)
-                    logging.warning("Suratdan test yechish Gemini so'rovi bajarilmadi | ish=%s | model=%s | kalit_tartib=%s | http=%s | sabab=%s", job_id, model_name, key_index+1, status_code, _safe_ai_error_text(exc))
+                    logging.warning("Suratdan test yechish Gemini so'rovi bajarilmadi | ish=%s | suratlar=%s | model=%s | kalit_tartib=%s | http=%s | sabab=%s", job_id, image_count, model_name, key_index+1, status_code, _safe_ai_error_text(exc))
                     if status_code not in (429, 500, 502, 503, 504):
                         break
             if answer:
                 break
         if not answer:
             raise RuntimeError(_safe_ai_error_text(last_error or "Gemini javob bermadi"))
-        logging.info("Suratdan test yechish yakunlandi | foydalanuvchi=%s | ish=%s | surat_soni=%s | javob_belgisi=%s | tarif=%s", user_id, job_id, image_count, len(answer), "pullik" if paid else "bepul")
+        logging.info("Suratdan test yechish yakunlandi | foydalanuvchi=%s | ish=%s | suratlar=%s | javob_belgisi=%s | tarif=%s", user_id, job_id, image_count, len(answer), "premium" if paid else "bepul")
         return {"status":"ok", "answer":answer, "images_processed":image_count, "usage":_photo_solver_usage(user_id)}
     except HTTPException:
         if reserved:
             conn2 = _connect_db()
             try:
-                conn2.execute("UPDATE photo_solver_usage SET used_count=MAX(0,used_count-?),updated_at=? WHERE user_id=? AND cycle_key=?", (image_count,int(time.time()),int(user_id),cycle))
-                conn2.commit()
+                conn2.execute("UPDATE photo_solver_usage SET used_count=MAX(0,used_count-?),updated_at=? WHERE user_id=? AND cycle_key=?", (reserved,int(time.time()),int(user_id),cycle)); conn2.commit()
             finally:
                 conn2.close()
         raise
-    except Exception as exc:
+    except Exception:
         if reserved:
             conn2 = _connect_db()
             try:
-                conn2.execute("UPDATE photo_solver_usage SET used_count=MAX(0,used_count-?),updated_at=? WHERE user_id=? AND cycle_key=?", (image_count,int(time.time()),int(user_id),cycle))
-                conn2.commit()
+                conn2.execute("UPDATE photo_solver_usage SET used_count=MAX(0,used_count-?),updated_at=? WHERE user_id=? AND cycle_key=?", (reserved,int(time.time()),int(user_id),cycle)); conn2.commit()
             finally:
                 conn2.close()
-        logging.exception("Suratdan test yechish muvaffaqiyatsiz | foydalanuvchi=%s | ish=%s | surat_soni=%s | limit_qaytarildi=%s", user_id, job_id, image_count, reserved)
-        raise HTTPException(status_code=502, detail="Rasmlardagi savollarni tahlil qilib bo‘lmadi. Limit qaytarildi, qayta urinib ko‘ring.")
+        logging.exception("Suratdan test yechish muvaffaqiyatsiz | foydalanuvchi=%s | ish=%s | limit_qaytarildi=%s", user_id, job_id, reserved)
+        raise HTTPException(status_code=502, detail="Rasmdagi savollarni tahlil qilib bo‘lmadi. Surat krediti qaytarildi, qayta urinib ko‘ring.")
     finally:
         if acquired_ai:
             gemini_semaphore.release()
