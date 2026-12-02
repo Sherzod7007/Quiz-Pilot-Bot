@@ -570,7 +570,7 @@ MESSAGES = {
     },
     "ru": {
         "welcome": (
-            "👋 *Привет, {name}!*\n"
+            "👋 *Привет, {name}!*\n\n"
             "🎓 *Quiz AI* — ✨Быстро и легко создавайте образовательные материалы с помощью искусственного интеллекта!\n\n"
             "🔴 *Видеоуроки по использованию приложения в нашей Официальной группе!*\n\n"
             "👉 *👥 Видеоприложения:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
@@ -606,7 +606,7 @@ MESSAGES = {
     },
     "en": {
         "welcome": (
-            "👋 *Hello, {name}!*\n"
+            "👋 *Hello, {name}!*\n\n"
             "🎓 *Quiz AI* — ✨Create educational materials quickly and easily with artificial intelligence!\n\n"
             "🔴 *Using the application video applications in our official group!*\n\n"
             "👉 *👥 Video calls:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
