@@ -571,22 +571,9 @@ MESSAGES = {
     "ru": {
         "welcome": (
             "👋 *Привет, {name}!*\n"
-            "🎓 *Quiz AI* — Приложение, которое создает тесты и слайды с использованием искусственного интеллекта.\n\n"
-            "✨ *Возможности приложения:*\n"
-            "🤖 Создавайте тесты и слайды из текста, PDF или DOCX с помощью ИИ.\n"
-            "📚 Сохранение и прохождение тестов в разделе «Библиотека».\n"
-            "🌐 Публичные тесты.\n"
-            "🗂 Флеш-карточки для повторения материала.\n"
-            "👥 Вступление в группы и участие в групповых тестах.\n"
-            "👨‍🏫 Профессиональные инструменты для учителей.\n"
-            "📊 Удобный просмотр и анализ результатов.\n"
-            "🔊 Настройки звука и вибрации.\n"
-            "🌍 Узбекский, русский и английский языки.\n"
-            "🆓 *Бесплатно (каждые 30 дней):* AI-тесты — {quiz_limit}, публичные тесты — {public_limit}, флеш-карточки — {flashcard_limit}, рефераты — {referat_limit}.\n"
-            "👑 *Premium:* использование без лимитов.\n\n"
-            "📌 *Примечание:* В разделе Премиум при нажатии на кнопку «Активировать тарифы» откроется новое окно. Нажмите в этом окне кнопку «Отправить чек» — это вернёт вас в бот. Затем отправьте чек об оплате в виде фото или скриншота.\n\n"
-            "💬 *Наша официальная группа:* [Quiz AI Официальный Чат](https://t.me/Quiz_AI_Chat)\n\n"
-            "🔴 *Способы создания тестов, слайдов и получения Премиума в приложении опубликованы в нашей группе в виде видео, пожалуйста, ознакомьтесь.*\n\n"
+            "🎓 *Quiz AI* — ✨Быстро и легко создавайте образовательные материалы с помощью искусственного интеллекта!\n\n"
+            "🔴 *Видеоуроки по использованию приложения в нашей Официальной группе!*\n\n"
+            "👉 *👥 Видеоприложения:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
         ),
         "open_app": "Открыть приложение 📱",
         "payment_prompt": (
@@ -620,22 +607,9 @@ MESSAGES = {
     "en": {
         "welcome": (
             "👋 *Hello, {name}!*\n"
-            "🎓 *Quiz AI* — An app that creates tests and slides using artificial intelligence.\n\n"
-            "✨ *App features:*\n"
-            "🤖 Create tests and slides from text, PDF or DOCX using AI.\n"
-            "📚 Save and take quizzes in the Library.\n"
-            "🌐 Public quizzes.\n"
-            "🗂 Flashcards for revision.\n"
-            "👥 Join groups and participate in group quizzes.\n"
-            "👨‍🏫 Professional tools for teachers.\n"
-            "📊 Easy results viewing and analysis.\n"
-            "🔊 Sound and vibration settings.\n"
-            "🌍 Uzbek, Russian and English languages.\n"
-            "🆓 *Free (every 30 days):* AI quizzes — {quiz_limit}, public quizzes — {public_limit}, flashcards — {flashcard_limit}, reports — {referat_limit}.\n"
-            "👑 *Premium:* unlimited usage.\n\n"
-            "📌 *Note:* In the Premium section, when you click on the «Activate tariffs» button, a new window opens. Click the «Send receipt» button in this window — this will return you to the bot. Then send the payment receipt in the form of a photo or screenshot.\n\n"
-            "💬 *Our official group:* [Quiz AI Official Chat](https://t.me/Quiz_AI_Chat)\n\n"
-            "🔴 *Methods for creating tests, slides and getting Premium in the app have been posted in our group as a video, please check them out.*\n\n"
+            "🎓 *Quiz AI* — ✨Create educational materials quickly and easily with artificial intelligence!\n\n"
+            "🔴 *Using the application video applications in our official group!*\n\n"
+            "👉 *👥 Video calls:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
         ),
         "open_app": "Open App 📱",
         "payment_prompt": (
