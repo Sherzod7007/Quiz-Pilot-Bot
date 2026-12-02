@@ -3553,15 +3553,17 @@ def api_photo_solver_solve(
         answer_language = {"uz":"O‘zbek tilida", "ru":"Rus tilida", "en":"In English"}.get(user_lang, "O‘zbek tilida")
         max_questions = PHOTO_SOLVER_MAX_QUESTIONS * image_count
         prompt = (
-            "Siz rasmlardagi test savollariga javob topuvchi aniq va qisqa yordamchisiz. "
-            f"Foydalanuvchi {image_count} ta surat yubordi. Ularni yuborilgan tartibda 1-surat, 2-surat va hokazo deb ko'rib chiqing. "
+            "Siz test suratlaridagi savollarning to'g'ri javobini topadigan aniq va ixcham yordamchisiz. "
+            f"Foydalanuvchi {image_count} ta surat yubordi. Suratlarni yuborilgan tartibda ko'rib chiqing. "
             f"Har bir suratdan ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta savol, jami ko'pi bilan {max_questions} ta savolga javob bering. "
-            "Natijani suratlar bo'yicha guruhlang va har bir savolni ketma-ket raqamlang. "
-            "HAR BIR SAVOL UCHUN FAQAT javob variantining harfi va juda qisqa javob matnini yozing, masalan: 1) B — y − 5. "
-            "Savol matnini ko'chirmang, yechim bosqichlarini, izohni, tushuntirishni, kirish yoki yakuniy gaplarni umuman yozmang. "
-            "Agar variantlar bo'lmasa, faqat qisqa javobni yozing. Agar suratda javobni aniqlash uchun matn yetarli bo'lmasa, "
-            "shu raqamda 'Aniq ko'rinmayapti' deb yozing va taxmin qilmang. "
-            f"Javob tilini {answer_language} qiling. Faqat oddiy, ixcham ro'yxat qaytaring."
+            "Natijani har bir surat uchun alohida sarlavha bilan guruhlang: Surat 1, Surat 2 va hokazo. "
+            "Har bir javobni aynan quyidagi shaklda yozing: Savol 1: B 🟢 — y − 5. "
+            "Savol raqami 'Savol 1:' shaklida bo'lsin; '1)' yoki '1.' ko'rinishidan foydalanmang. "
+            "To'g'ri variant harfidan keyin 🟢 yashil doira qo'ying, so'ng qisqa javob mazmunini yozing. "
+            "Javob mazmuni tushunarli bo'lsin, lekin faqat kerakli natija: izoh, yechim bosqichlari, savol matnini ko'chirish, "
+            "kirish yoki yakuniy jumlalar kerak emas. Variantlar bo'lmasa, 'Savol 1: 🟢 — qisqa javob' shaklida yozing. "
+            "Agar javobni suratdan aniqlab bo'lmasa, shu savol uchun 'Aniq ko'rinmayapti' deb yozing va taxmin qilmang. "
+            f"Javob tilini {answer_language} qiling. Oddiy matn qaytaring; Markdown (** yoki ##) ishlatmang."
         )
         contents = []
         for index, (raw, mime) in enumerate(image_parts, 1):
