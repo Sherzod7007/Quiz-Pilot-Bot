@@ -13560,7 +13560,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             <div id="photo-solver-selected-list" class="referat-status-meta" style="margin-top:8px;word-break:break-word"></div>
             <div id="photo-solver-status" class="slides-coming-soon" aria-live="polite"></div>
             <button type="button" class="submit-btn slides-generate-btn" id="photo-solver-submit" onclick="solveTestFromPhoto()">📸 Tanlangan suratlarni tahlil qilish</button>
-            <div id="photo-solver-result" class="glass-panel" style="display:none;margin-top:12px;padding:14px;white-space:pre-wrap;line-height:1.42;overflow-wrap:anywhere;font-size:15px"></div>
+            <div id="photo-solver-result" class="glass-panel" style="display:none;margin-top:12px;padding:16px;white-space:normal;text-align:center;line-height:1.65;overflow-wrap:anywhere;font-size:15px"></div>
         </div>
     </div>
 
@@ -15000,24 +15000,56 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
           }catch(e){return file;}
         }
         function cleanPhotoSolverAnswer(raw){
+          // Surat sarlavhalari faqat server ichida moslashtirish uchun ishlatiladi.
+          // Foydalanuvchiga esa barcha javoblar yagona, raqamlangan va vergul bilan
+          // ajratilgan ixcham ko'rinishda chiqariladi.
           const lines=String(raw||'')
-            .replace(/\*{1,2}/g,'')
             .replace(/\r/g,'\n')
+            .replace(/\*{1,2}/g,'')
             .split('\n')
             .map(line=>line.replace(/^\s*[-•]+\s*/,'').trim())
             .filter(Boolean);
-          const compact=[];
-          for(const line of lines){
-            if(/^📷?\s*Surat\s+\d+\s*:?$/i.test(line)){
-              if(compact.length && compact[compact.length-1]===line) continue;
-              compact.push(line);
-              continue;
-            }
-            compact.push(line
+
+          const answers=[];
+          const isPhotoHeader=line=>/^(?:📷\s*)?Surat\s+\d+\s*:?\s*$/i.test(line);
+          const isAnswerStart=line=>{
+            const cleaned=line
               .replace(/^Savol\s+\d+\s*:\s*/i,'')
-              .replace(/^\d+[.)]\s+(?=[A-DА-ГЁ])/i,''));
+              .replace(/^\d+[.)]\s*/,'')
+              .trim();
+            return /^(?:[A-DА-ГЁ])\s*🟢|^🟢|^⚠️/i.test(cleaned);
+          };
+
+          let current='';
+          for(const originalLine of lines){
+            if(isPhotoHeader(originalLine)) continue;
+
+            let line=originalLine
+              .replace(/^Savol\s+\d+\s*:\s*/i,'')
+              .replace(/^\d+[.)]\s*/,'')
+              .trim();
+
+            // Ba'zi model javoblarida kamera belgisi sarlavha bilan bir qatorda kelishi mumkin.
+            line=line.replace(/^📷\s*/,'');
+            if(!line) continue;
+
+            if(isAnswerStart(line)){
+              if(current) answers.push(current.trim());
+              current=line;
+            } else if(current) {
+              // Uzun izoh yoki javobning keyingi qatori oldingi javobga biriktiriladi.
+              current+=' '+line;
+            } else {
+              // Kutilmagan, ammo mazmunli javob satrini yo'qotib qo'ymaymiz.
+              current=line;
+            }
           }
-          return compact.join('\n').trim();
+          if(current) answers.push(current.trim());
+
+          const normalized=answers
+            .map(item=>item.replace(/\s+/g,' ').replace(/\s+([,.;])/g,'$1').trim())
+            .filter(Boolean);
+          return normalized.map((item,index)=>(index+1)+'. '+item).join(', ');
         }
         async function solveTestFromPhoto(){
           const button=document.getElementById('photo-solver-submit'),status=document.getElementById('photo-solver-status'),result=document.getElementById('photo-solver-result'),t=photoSolverLang();
