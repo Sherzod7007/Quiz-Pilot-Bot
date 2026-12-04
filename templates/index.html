@@ -13301,27 +13301,6 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
 .slides-credit-estimate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid rgba(0,200,255,.2);border-radius:13px;background:rgba(0,150,220,.08)}.slides-credit-estimate>span{font-size:12px;opacity:.8}.slides-credit-estimate strong{font-size:15px;color:#42d7ff}.slides-credit-estimate small{display:block;flex-basis:100%;text-align:right;font-size:10px;opacity:.72}.slides-credit-estimate{flex-wrap:wrap}
 
 .slides-credit-buy-area{margin-top:13px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}.slides-credit-buy-title{font-size:13px;font-weight:800;margin-bottom:9px}.slides-credit-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.slides-credit-package{border:1px solid rgba(0,190,255,.25);border-radius:12px;padding:11px 10px;background:rgba(255,255,255,.055);color:inherit;text-align:left;cursor:pointer;min-width:0}.slides-credit-package:disabled{opacity:.5;cursor:wait}.slides-credit-package strong{display:block;font-size:14px}.slides-credit-package small{display:block;font-size:11px;opacity:.72;margin-top:4px}.slides-credit-package b{display:block;color:#42d7ff;font-size:13px;margin-top:6px}
-
-/* Photo Solver: tahlil tugmasi doim yorqin ko'rinsin. */
-#photo-solver-submit.slides-generate-btn{
-    opacity:1 !important;
-    filter:brightness(1.08) saturate(1.12) !important;
-    cursor:pointer !important;
-    background:linear-gradient(110deg,#00b8d9 0%,#1688e8 52%,#5267e8 100%) !important;
-    border:1px solid rgba(120,225,255,.95) !important;
-    color:#fff !important;
-    box-shadow:0 7px 22px rgba(0,170,255,.38),0 0 18px rgba(0,210,255,.28),inset 0 1px 0 rgba(255,255,255,.48) !important;
-}
-#photo-solver-submit.slides-generate-btn:active{
-    opacity:1 !important;
-    filter:brightness(1.15) !important;
-    transform:scale(.985);
-}
-#photo-solver-submit.slides-generate-btn:disabled{
-    opacity:.86 !important;
-    filter:brightness(1.02) !important;
-    cursor:wait !important;
-}
 </style>
 </head>
 <body>
@@ -13412,13 +13391,6 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             <button type="button" class="upload-box create-tool-card slides-tool-card flashcard-tool-card" onclick="openFlashcardCreateScreen()">
                 <span class="create-tool-icon">🗂️</span><span class="create-tool-title" data-lang="flashcard_create_card_title">Flashcard yaratish</span>
                 <span class="create-tool-desc" data-lang="flashcard_create_card_desc">Yodlash uchun savol-javob kartochkalari yarating</span>
-            </button>
-        </div>
-
-        <div class="create-tools-row">
-            <button type="button" class="upload-box create-tool-card slides-tool-card" onclick="openPhotoSolverScreen()">
-                <span class="create-tool-icon">📸</span><span class="create-tool-title" data-lang="photo_solver_card_title">Suratdan test yechish</span>
-                <span class="create-tool-desc" data-lang="photo_solver_card_desc">Test rasmini yuboring va AI javoblarni topadi</span>
             </button>
         </div>
     </div>
@@ -13556,32 +13528,6 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
                 <span data-lang="slides_generate_btn">Taqdimot yaratish</span> 🚀
             </button>
             <p class="slides-premium-note" data-lang="slides_premium_note">👑 Premium foydalanuvchilar uchun</p>
-        </div>
-    </div>
-
-
-    <div id="photo-solver-screen" class="screen">
-        <div class="header slides-screen-header test-create-screen-header">
-            <button type="button" class="slides-back-btn" onclick="switchScreen('create')" aria-label="Back">⬅️</button>
-            <h1 id="photo-solver-title">Suratdan test yechish</h1><span class="test-screen-icon">📸</span>
-        </div>
-        <div class="referat-status-panel glass-panel"><div class="referat-status-title">📸 <span id="photo-solver-balance-label">Limitim</span></div>
-            <div class="referat-status-number"><span id="photo-solver-remaining">—</span> <small id="photo-solver-remaining-label">ta qoldi</small></div>
-            <div class="referat-status-meta" id="photo-solver-usage-meta"></div></div>
-        <div class="slides-builder-panel glass-panel">
-            <div class="slides-builder-icon">✨</div><h2 id="photo-solver-builder-title">Gemini Vision</h2>
-            <p id="photo-solver-desc">Test savollari tushirilgan suratni yuklang. AI savollarni o‘qib, javoblarni izoh bilan ko‘rsatadi.</p>
-            <input type="file" id="photo-solver-file" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="photoSolverFileChanged(this)">
-            <input type="file" id="photo-solver-camera" accept="image/*" capture="environment" hidden onchange="photoSolverCameraChanged(this)">
-            <button type="button" class="upload-box create-tool-card" style="width:100%;min-height:100px" onclick="document.getElementById('photo-solver-file').click()"><span class="create-tool-icon">🖼️</span><span class="create-tool-title" id="photo-solver-choose">Galereyadan suratlar tanlash</span><span class="create-tool-desc" id="photo-solver-file-name">JPG / PNG / WEBP · 30 tagacha</span></button>
-            <div style="display:flex;gap:10px;margin-top:10px">
-              <button type="button" class="upload-box create-tool-card" style="flex:1;min-height:62px;padding:10px" onclick="openPhotoSolverCamera()"><span class="create-tool-title" id="photo-solver-camera-label">📷 Kamera</span><span class="create-tool-desc" id="photo-solver-camera-hint">Suratga olib qo‘shish</span></button>
-              <button type="button" class="upload-box create-tool-card" style="flex:1;min-height:62px;padding:10px" onclick="clearPhotoSolverFiles()"><span class="create-tool-title" id="photo-solver-clear-label">🗑️ Tozalash</span><span class="create-tool-desc" id="photo-solver-selected-count">0 / 30</span></button>
-            </div>
-            <div id="photo-solver-selected-list" class="referat-status-meta" style="margin-top:8px;word-break:break-word"></div>
-            <div id="photo-solver-status" class="slides-coming-soon" aria-live="polite"></div>
-            <button type="button" class="submit-btn slides-generate-btn" id="photo-solver-submit" onclick="solveTestFromPhoto()">📸 Tanlangan suratlarni tahlil qilish</button>
-            <div id="photo-solver-result" class="glass-panel" style="display:none;margin-top:12px;padding:16px;white-space:pre-line;text-align:left;line-height:1.8;overflow-wrap:anywhere;font-size:15px"></div>
         </div>
     </div>
 
@@ -14048,7 +13994,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
                 tab_tests: "❓ Testlar", tab_public: "🌐 Ommaviy", tab_cards: "🗂️ Kartochkalar", student_group_join_title: "Guruhga qo‘shilish", student_group_join_desc: "O‘qituvchingiz bergan 6 belgili guruh kodini kiriting.", student_group_code_placeholder: "Masalan: A7K29P", student_group_join_btn: "➕ Guruhga qo‘shilish", student_group_code_required: "Guruh kodini kiriting.", student_group_not_found: "Bunday faol guruh topilmadi. Kodni tekshiring.", student_group_joined: "Siz guruhga muvaffaqiyatli qo‘shildingiz.", student_group_already: "Siz bu guruhga allaqachon qo‘shilgansiz.", student_my_groups: "👥 Mening guruhlarim", student_no_groups: "Hali hech qanday guruhga qo‘shilmagansiz.", student_active_tests: "🚀 Faol testlar", student_no_active_tests: "Hozircha faol test yo‘q. O‘qituvchi testni boshlaganda shu yerda ko‘rinadi.", student_test_start: "🚀 Testni boshlash", student_test_info: "📝 {total} ta savol · ⏱️ {duration} daqiqa", student_test_remaining: "Qolgan vaqt: {time}", student_new_test: "🔔 Yangi test boshlandi", student_session_expired: "⏰ Bu test sessiyasi tugagan.", student_session_access: "Bu guruh testiga kirish uchun avval guruhga qo‘shiling.", student_active_students: "Faol o‘quvchilar", student_completed_students: "Yakunlagan", student_time_up: "⏰ Vaqt tugadi.", student_test_completed: "✅ Test yakunlangan", student_test_result: "Natijangiz: {score}/{total} ({percent}%)",
                 placeholder_title: "Test nomi (Masalan: Matematika, Tarix)...",
                 placeholder_text: "Mavzu yoki konspekt matnini joylang...",
-                upload_box: "PDF / Word yuklash", upload_box_desc: "Test yaratish uchun fayl yuklang", test_card_title: "Test yaratish", test_card_desc: "SI yordamida testlar tayyorlang", test_screen_title: "Test yaratish", test_back_aria: "Orqaga", slides_card_title: "Slaydlar yaratish", slides_card_desc: "SI yordamida taqdimot tayyorlang", slides_screen_title: "Slaydlar yaratish", referat_card_title:"Referat yaratish", referat_card_desc:"SI yordamida akademik referat tayyorlang", photo_solver_card_title:"Suratdan test yechish", photo_solver_card_desc:"Test suratini yuklang va javoblarni oling", flashcard_create_card_title:"Flashcard yaratish", flashcard_create_card_desc:"Yodlash uchun savol-javob kartochkalari yarating", flashcard_create_screen_title:"Flashcard yaratish", flashcard_create_front_label:"Kartochka oldi (savol/atama)", flashcard_create_front_placeholder:"Savol yoki atamani kiriting", flashcard_create_back_label:"Kartochka orqasi (javob/izoh)", flashcard_create_back_placeholder:"Javob yoki izohni kiriting", flashcard_create_submit:"🗂️ Kartochka saqlash", flashcard_create_required:"Savol va javobni kiriting.", flashcard_create_saved:"Kartochka Kutubxona → Flashcard bo‘limiga saqlandi.", flashcard_create_error:"Kartochkani saqlab bo‘lmadi. Qayta urinib ko‘ring.", referat_screen_title:"Referat yaratish", referat_balance_title:"📄 Referatlarim", referat_remaining:"ta qoldi", referat_builder_title:"SI referat yaratuvchisi", referat_builder_desc:"Mavzu yoki o‘quv materialidan tartibli akademik referat tayyorlang.", referat_topic_label:"Referat mavzusi", referat_student_label:"Talabaning ism-familiyasi", referat_university_label:"Universitet / ta’lim muassasasi", referat_faculty_label:"Fakultet", referat_group_label:"Guruh", referat_subject_label:"Fan", referat_reviewer_label:"Tekshiruvchi o‘qituvchi", referat_source_label:"Manba fayli (PDF yoki DOCX, ixtiyoriy)", referat_topic_placeholder:"Referat mavzusini kiriting...", referat_student_placeholder:"Ism Familiya", referat_university_placeholder:"Ta’lim muassasasi nomi", referat_faculty_placeholder:"Fakultet nomi", referat_group_placeholder:"Guruh raqami", referat_subject_placeholder:"Fan nomi", referat_reviewer_placeholder:"O‘qituvchining ism-familiyasi", referat_choose_file:"Fayl tanlash", referat_no_file:"Fayl tanlanmagan", referat_generate_btn:"📄 Referat yaratish", referat_loading:"Referat tayyorlanmoqda...", referat_need_input:"Mavzuni kiriting yoki PDF/DOCX fayl tanlang.", referat_error:"Referat yaratishda xatolik yuz berdi.", referat_file_selected:"Tanlangan fayl: ", referat_status_total:"Jami: {limit} ta | Ishlatilgan: {used} ta", referat_bonus_count:"Bonus: {count} ta", slides_builder_title: "AI taqdimot yaratuvchisi", slides_title_section: "Titul ma’lumotlari", slides_university_label: "Universitet va qabul qiluvchi nomi", slides_university_placeholder: "Masalan: Toshkent davlat universiteti — Rektor nomiga", slides_student_label: "Talabaning ismi va guruhi", slides_student_placeholder: "Masalan: Iriskulov Islombek, AT-101-guruh", slides_builder_desc: "Mavzu yoki material asosida professional taqdimot tayyorlang.", slides_topic_label: "Taqdimot mavzusi", slides_topic_placeholder: "Masalan: Sun’iy intellektning ta’limdagi o‘rni", slides_coming_soon: "Slayd yaratish moduli tayyorlanmoqda", slides_generation_ready: "Mavzu yoki PDF/DOCX materialdan PowerPoint yarating.", slides_source_label: "Qo‘shimcha material (PDF yoki DOCX, ixtiyoriy)", slides_choose_file: "Fayl tanlash", slides_no_file: "Fayl tanlanmagan", slides_theme_tech: "Tech", slides_theme_business: "Biznes", slides_theme_infographic: "Infografika", slides_theme_auto: "AI o‘zi tanlaydi", slides_theme_elegant: "Elegant", slides_theme_nature: "Tabiat", slides_back_aria: "Orqaga", slides_theme_label: "Dizayn uslubi", slides_theme_modern: "Modern", slides_theme_minimal: "Minimal", slides_theme_academic: "Akademik", slides_theme_creative: "Ijodiy", slides_generating: "Taqdimot yaratilmoqda...", slides_generate_success: "", slides_generate_error: "Taqdimot yaratishda xatolik yuz berdi.", slides_need_topic: "Mavzu kiriting yoki PDF/DOCX fayl tanlang.", slides_file_selected: "Tanlangan fayl: ", slides_generate_btn: "Taqdimot yaratish", slides_premium_note: "👑 Premium foydalanuvchilar uchun", slides_count_label: "Slaydlar soni", slides_cost_label: "Kerakli kredit", slides_cost_loading: "Hisoblanmoqda...", slides_cost_unit: "kredit", slides_cost_insufficient: "Kredit yetarli emas", slides_cost_sufficient: "Balans yetarli", slides_credit_balance_label: "💎 Mening kreditlarim", slides_credit_unit: "kredit", slides_credit_caption: "Slayd yaratish uchun mavjud balans", slides_credit_history_btn: "📜 Kreditlar tarixi", slides_credit_history_empty: "Hozircha operatsiyalar yo‘q.", slides_credit_load_error: "Balansni yuklab bo‘lmadi. Qayta urinib ko‘ring.", slides_credit_added: "Kredit qo‘shildi", slides_credit_spent: "Kredit sarflandi", slides_buy_title: "💎 Kredit sotib olish", slides_packages_loading: "Paketlar yuklanmoqda...", slides_package_buy: "Sotib olish", slides_package_credits: "kredit", slides_buy_sent: "To‘lov ko‘rsatmasi Telegram botga yuborildi. Chek rasmini botga jo‘nating.", slides_buy_failed: "Xaridni boshlashda xatolik. Qayta urinib ko‘ring.", selected_file: "Tanlangan: ", or_text: "yoki matn kiriting:",
+                upload_box: "PDF / Word yuklash", upload_box_desc: "Test yaratish uchun fayl yuklang", test_card_title: "Test yaratish", test_card_desc: "SI yordamida testlar tayyorlang", test_screen_title: "Test yaratish", test_back_aria: "Orqaga", slides_card_title: "Slaydlar yaratish", slides_card_desc: "SI yordamida taqdimot tayyorlang", slides_screen_title: "Slaydlar yaratish", referat_card_title:"Referat yaratish", referat_card_desc:"SI yordamida akademik referat tayyorlang", flashcard_create_card_title:"Flashcard yaratish", flashcard_create_card_desc:"Yodlash uchun savol-javob kartochkalari yarating", flashcard_create_screen_title:"Flashcard yaratish", flashcard_create_front_label:"Kartochka oldi (savol/atama)", flashcard_create_front_placeholder:"Savol yoki atamani kiriting", flashcard_create_back_label:"Kartochka orqasi (javob/izoh)", flashcard_create_back_placeholder:"Javob yoki izohni kiriting", flashcard_create_submit:"🗂️ Kartochka saqlash", flashcard_create_required:"Savol va javobni kiriting.", flashcard_create_saved:"Kartochka Kutubxona → Flashcard bo‘limiga saqlandi.", flashcard_create_error:"Kartochkani saqlab bo‘lmadi. Qayta urinib ko‘ring.", referat_screen_title:"Referat yaratish", referat_balance_title:"📄 Referatlarim", referat_remaining:"ta qoldi", referat_builder_title:"SI referat yaratuvchisi", referat_builder_desc:"Mavzu yoki o‘quv materialidan tartibli akademik referat tayyorlang.", referat_topic_label:"Referat mavzusi", referat_student_label:"Talabaning ism-familiyasi", referat_university_label:"Universitet / ta’lim muassasasi", referat_faculty_label:"Fakultet", referat_group_label:"Guruh", referat_subject_label:"Fan", referat_reviewer_label:"Tekshiruvchi o‘qituvchi", referat_source_label:"Manba fayli (PDF yoki DOCX, ixtiyoriy)", referat_topic_placeholder:"Referat mavzusini kiriting...", referat_student_placeholder:"Ism Familiya", referat_university_placeholder:"Ta’lim muassasasi nomi", referat_faculty_placeholder:"Fakultet nomi", referat_group_placeholder:"Guruh raqami", referat_subject_placeholder:"Fan nomi", referat_reviewer_placeholder:"O‘qituvchining ism-familiyasi", referat_choose_file:"Fayl tanlash", referat_no_file:"Fayl tanlanmagan", referat_generate_btn:"📄 Referat yaratish", referat_loading:"Referat tayyorlanmoqda...", referat_need_input:"Mavzuni kiriting yoki PDF/DOCX fayl tanlang.", referat_error:"Referat yaratishda xatolik yuz berdi.", referat_file_selected:"Tanlangan fayl: ", referat_status_total:"Jami: {limit} ta | Ishlatilgan: {used} ta", referat_bonus_count:"Bonus: {count} ta", slides_builder_title: "AI taqdimot yaratuvchisi", slides_title_section: "Titul ma’lumotlari", slides_university_label: "Universitet va qabul qiluvchi nomi", slides_university_placeholder: "Masalan: Toshkent davlat universiteti — Rektor nomiga", slides_student_label: "Talabaning ismi va guruhi", slides_student_placeholder: "Masalan: Iriskulov Islombek, AT-101-guruh", slides_builder_desc: "Mavzu yoki material asosida professional taqdimot tayyorlang.", slides_topic_label: "Taqdimot mavzusi", slides_topic_placeholder: "Masalan: Sun’iy intellektning ta’limdagi o‘rni", slides_coming_soon: "Slayd yaratish moduli tayyorlanmoqda", slides_generation_ready: "Mavzu yoki PDF/DOCX materialdan PowerPoint yarating.", slides_source_label: "Qo‘shimcha material (PDF yoki DOCX, ixtiyoriy)", slides_choose_file: "Fayl tanlash", slides_no_file: "Fayl tanlanmagan", slides_theme_tech: "Tech", slides_theme_business: "Biznes", slides_theme_infographic: "Infografika", slides_theme_auto: "AI o‘zi tanlaydi", slides_theme_elegant: "Elegant", slides_theme_nature: "Tabiat", slides_back_aria: "Orqaga", slides_theme_label: "Dizayn uslubi", slides_theme_modern: "Modern", slides_theme_minimal: "Minimal", slides_theme_academic: "Akademik", slides_theme_creative: "Ijodiy", slides_generating: "Taqdimot yaratilmoqda...", slides_generate_success: "", slides_generate_error: "Taqdimot yaratishda xatolik yuz berdi.", slides_need_topic: "Mavzu kiriting yoki PDF/DOCX fayl tanlang.", slides_file_selected: "Tanlangan fayl: ", slides_generate_btn: "Taqdimot yaratish", slides_premium_note: "👑 Premium foydalanuvchilar uchun", slides_count_label: "Slaydlar soni", slides_cost_label: "Kerakli kredit", slides_cost_loading: "Hisoblanmoqda...", slides_cost_unit: "kredit", slides_cost_insufficient: "Kredit yetarli emas", slides_cost_sufficient: "Balans yetarli", slides_credit_balance_label: "💎 Mening kreditlarim", slides_credit_unit: "kredit", slides_credit_caption: "Slayd yaratish uchun mavjud balans", slides_credit_history_btn: "📜 Kreditlar tarixi", slides_credit_history_empty: "Hozircha operatsiyalar yo‘q.", slides_credit_load_error: "Balansni yuklab bo‘lmadi. Qayta urinib ko‘ring.", slides_credit_added: "Kredit qo‘shildi", slides_credit_spent: "Kredit sarflandi", slides_buy_title: "💎 Kredit sotib olish", slides_packages_loading: "Paketlar yuklanmoqda...", slides_package_buy: "Sotib olish", slides_package_credits: "kredit", slides_buy_sent: "To‘lov ko‘rsatmasi Telegram botga yuborildi. Chek rasmini botga jo‘nating.", slides_buy_failed: "Xaridni boshlashda xatolik. Qayta urinib ko‘ring.", selected_file: "Tanlangan: ", or_text: "yoki matn kiriting:",
                 btn_generate: "Test yaratish 🚀", promo_1_title: "🤖 AI yordamida test yaratish", promo_1_desc: "Mavzu, konspekt yoki darslikdan tez va qulay test tayyorlang.", promo_2_title: "👨‍🏫 Professional O‘qituvchi", promo_2_desc: "Guruhlar, topshiriqlar, sessiyalar va o‘quvchilar natijalarini boshqaring.", promo_3_title: "📝 Topshiriq va guruh testlari", promo_3_desc: "O‘quvchilar testga guruh orqali kiradi va belgilangan vaqt ichida ishlaydi.", promo_4_title: "📊 Natijalar va 4 xil variant", promo_4_desc: "A, B, C, D variantlar, natijalar va qulay eksport imkoniyatlari.", promo_5_title: "📚 Kutubxona va guruhga qo‘shilish", promo_5_desc: "Testlar, kartochkalar va faol guruh testlariga bir joydan kiring.", promo_6_title: "🗂 Flash-kartochkalar", promo_6_desc: "Muhim atamalarni takrorlang, bilimlaringizni mustahkamlang va eslab qolishni osonlashtiring.", loading_status: "AI test yaratmoqda", loading_substatus: "Savollar tahlil qilinmoqda va test tayyorlanmoqda...",
                 theme_title: "Tema", theme_desc: "Ilovaning ko‘rinishini o‘zingizga moslang.", theme_teacher_aero: "Aero Premium", theme_ios_black: "iOS Black", theme_colorful: "Colorful Fusion", theme_nebula: "Nebula", theme_crystal: "Crystal Aurora", theme_quantum: "Quantum Aurora", wallpaper_title: "Oboy", wallpaper_desc: "Ilova fonini o‘zingizga moslang.", wallpaper_default: "Standart", wallpaper_aurora: "Aurora Glow", wallpaper_ocean: "Ocean Dream", wallpaper_sunset: "Sunset Horizon", wallpaper_emerald: "Emerald Mist", wallpaper_sakura: "Sakura Dream", wallpaper_cyber: "Cyber Pulse", wallpaper_cosmic: "Cosmic Violet", performance_mode_title: "⚡ Yengil rejim", performance_mode_desc: "Kuchsizroq telefonlarda ilovani silliqroq ishlatish uchun grafik effektlarni yengillashtiradi.", performance_mode_on: "ON", performance_mode_off: "OFF", select_lang: "Tizim tilini tanlang:", app_version_title: "Ilova versiyasi", vibration_title: "📳 Vibratsiya", vibration_desc: "Tugmalarni bosganda yengil vibratsiya.", vibration_on: "ON", vibration_off: "OFF", sound_title: "🔊 Ovoz", sound_desc: "Test jarayonida tovushlar ijro etiladi.", contact_admin: "Admin bilan bog'lanish", contact_admin_desc: "Savol yoki muammo bo'lsa, biz bilan bog'laning.", sound_on: "ON", sound_off: "OFF", btn_exit: "✖ Chiqish",
                 msg_no_tests: "Sizda hali testlar yo'q.", msg_no_public: "Hozircha hech kim ommaviy test joylamagan.",
@@ -14078,7 +14024,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
                 nav_create: "Создать", nav_library: "Библиотека", nav_teacher: "Учитель", teacher_active: "АКТИВЕН", teacher_center_title: "👨‍🏫 Профессиональный центр учителя", teacher_center_desc: "Группы, задания, тест-сессии, 4 варианта, результаты и экспорт — всё в одном месте.", teacher_groups: "Группы", teacher_groups_desc: "Управление классами и группами", teacher_assignments: "Задания", teacher_assignments_desc: "Назначение теста группе", teacher_variants: "4 варианта", teacher_variants_desc: "Варианты A, B, C, D", teacher_results_title: "Результаты", teacher_results_desc: "Баллы, рейтинг и статистика", teacher_session_title: "🚀 Запустить групповой тест", teacher_session_note: "После создания сессии ученики входят в тест через раздел «Присоединиться к группе». Результаты собираются автоматически.", teacher_variant_title: "🔄 Варианты теста", teacher_variant_note: "Один тест в 4 вариантах A, B, C, D с соответствующими ключами.", teacher_sessions_title: "📚 Активные и прошлые сессии", teacher_group_name_required: "Введите название группы.", teacher_group_created: "Группа создана.", teacher_assignment_created: "Задание назначено группе.", teacher_variant_label: "Вариант", teacher_student: "Ученик", teacher_score: "Баллы", teacher_refresh: "Обновить", teacher_loading: "Загрузка...", nav_settings: "Настройки", nav_premium: "Премиум",
                 tab_tests: "❓ Тесты", tab_public: "🌐 Публичные", tab_cards: "🗂️ Карточки", student_group_join_title: "Присоединиться к группе", student_group_join_desc: "Введите 6-значный код группы, который дал вам учитель.", student_group_code_placeholder: "Например: A7K29P", student_group_join_btn: "➕ Присоединиться", student_group_code_required: "Введите код группы.", student_group_not_found: "Активная группа с таким кодом не найдена. Проверьте код.", student_group_joined: "Вы успешно присоединились к группе.", student_group_already: "Вы уже состоите в этой группе.", student_my_groups: "👥 Мои группы", student_no_groups: "Вы пока не состоите ни в одной группе.", student_active_tests: "🚀 Активные тесты", student_no_active_tests: "Активных тестов пока нет. Когда учитель запустит тест, он появится здесь.", student_test_start: "🚀 Начать тест", student_test_info: "📝 {total} вопросов · ⏱️ {duration} мин.", student_test_remaining: "Осталось: {time}", student_new_test: "🔔 Новый тест начался", student_session_expired: "⏰ Эта сессия теста завершена.", student_session_access: "Чтобы войти в групповой тест, сначала присоединитесь к группе.", student_active_students: "Активные ученики", student_completed_students: "Завершили", student_time_up: "⏰ Время вышло.", student_test_completed: "✅ Тест завершён", student_test_result: "Ваш результат: {score}/{total} ({percent}%)",
                 placeholder_title: "Название теста...", placeholder_text: "Вставьте текст темы или конспекта...",
-                upload_box: "Загрузить PDF / Word", upload_box_desc: "Загрузите файл для создания теста", test_card_title: "Создать тест", test_card_desc: "Создавайте тесты с помощью ИИ", test_screen_title: "Создание теста", test_back_aria: "Назад", slides_card_title: "Создать слайды", slides_card_desc: "Подготовьте презентацию с помощью ИИ", slides_screen_title: "ИИ-слайды", referat_card_title:"Создать реферат", referat_card_desc:"Подготовьте академический реферат с ИИ", photo_solver_card_title:"Решить тест по фото", photo_solver_card_desc:"Загрузите фото теста и получите ответы", flashcard_create_card_title:"Создать флеш-карточку", flashcard_create_card_desc:"Создавайте карточки для запоминания", flashcard_create_screen_title:"Создание флеш-карточки", flashcard_create_front_label:"Лицевая сторона (вопрос/термин)", flashcard_create_front_placeholder:"Введите вопрос или термин", flashcard_create_back_label:"Обратная сторона (ответ/пояснение)", flashcard_create_back_placeholder:"Введите ответ или пояснение", flashcard_create_submit:"🗂️ Сохранить карточку", flashcard_create_required:"Введите вопрос и ответ.", flashcard_create_saved:"Карточка сохранена в Библиотека → Флеш-карточки.", flashcard_create_error:"Не удалось сохранить карточку. Попробуйте ещё раз.", referat_screen_title:"Создание реферата", referat_balance_title:"📄 Мои рефераты", referat_remaining:"осталось", referat_builder_title:"Создатель рефератов с ИИ", referat_builder_desc:"Подготовьте академический реферат по теме или учебному материалу.", referat_topic_label:"Тема реферата", referat_student_label:"Имя и фамилия студента", referat_university_label:"Университет / учебное заведение", referat_faculty_label:"Факультет", referat_group_label:"Группа", referat_subject_label:"Предмет", referat_reviewer_label:"Проверяющий преподаватель", referat_source_label:"Файл источника (PDF или DOCX, необязательно)", referat_topic_placeholder:"Введите тему реферата...", referat_student_placeholder:"Имя и фамилия", referat_university_placeholder:"Название учебного заведения", referat_faculty_placeholder:"Название факультета", referat_group_placeholder:"Номер группы", referat_subject_placeholder:"Название предмета", referat_reviewer_placeholder:"Имя и фамилия преподавателя", referat_choose_file:"Выбрать файл", referat_no_file:"Файл не выбран", referat_generate_btn:"📄 Создать реферат", referat_loading:"Подготовка реферата...", referat_need_input:"Введите тему или выберите PDF/DOCX файл.", referat_error:"Ошибка при создании реферата.", referat_file_selected:"Выбран файл: ", referat_status_total:"Всего: {limit} | Использовано: {used}", referat_bonus_count:"Бонус: {count}", slides_builder_title: "Создатель презентаций с ИИ", slides_title_section: "Титульные данные", slides_university_label: "Название университета и имя получателя", slides_university_placeholder: "Например: Ташкентский государственный университет — ректору", slides_student_label: "Имя студента и группа", slides_student_placeholder: "Например: Ирискулов Исломбек, группа AT-101", slides_builder_desc: "Создайте профессиональную презентацию по теме или материалу.", slides_topic_label: "Тема презентации", slides_topic_placeholder: "Например: Роль искусственного интеллекта в образовании", slides_coming_soon: "Модуль создания слайдов находится в разработке", slides_generation_ready: "Создайте PowerPoint по теме или материалу PDF/DOCX.", slides_source_label: "Дополнительный материал (PDF или DOCX, необязательно)", slides_choose_file: "Выбрать файл", slides_no_file: "Файл не выбран", slides_theme_tech: "Технологии", slides_theme_business: "Бизнес", slides_theme_infographic: "Инфографика", slides_theme_auto: "ИИ выберет сам", slides_theme_elegant: "Элегантный", slides_theme_nature: "Природа", slides_back_aria: "Назад", slides_theme_label: "Стиль дизайна", slides_theme_modern: "Modern", slides_theme_minimal: "Минимализм", slides_theme_academic: "Академический", slides_theme_creative: "Креативный", slides_generating: "Создание презентации...", slides_generate_success: "", slides_generate_error: "Ошибка при создании презентации.", slides_need_topic: "Введите тему или выберите PDF/DOCX файл.", slides_file_selected: "Выбран файл: ", slides_generate_btn: "Создать презентацию", slides_premium_note: "👑 Для пользователей Premium", slides_count_label: "Количество слайдов", slides_cost_label: "Требуется кредитов", slides_cost_loading: "Расчёт...", slides_cost_unit: "кредитов", slides_cost_insufficient: "Недостаточно кредитов", slides_cost_sufficient: "Баланс достаточен", slides_credit_balance_label: "💎 Мои кредиты", slides_credit_unit: "кредитов", slides_credit_caption: "Доступный баланс для создания слайдов", slides_credit_history_btn: "📜 История кредитов", slides_credit_history_empty: "Операций пока нет.", slides_credit_load_error: "Не удалось загрузить баланс. Попробуйте ещё раз.", slides_credit_added: "Кредиты начислены", slides_credit_spent: "Кредиты потрачены", slides_buy_title: "💎 Купить кредиты", slides_packages_loading: "Загрузка пакетов...", slides_package_buy: "Купить", slides_package_credits: "кредитов", slides_buy_sent: "Инструкция по оплате отправлена в Telegram-бот. Отправьте боту фото чека.", slides_buy_failed: "Не удалось начать покупку. Попробуйте ещё раз.", selected_file: "Выбрано: ", or_text: "или введите текст:",
+                upload_box: "Загрузить PDF / Word", upload_box_desc: "Загрузите файл для создания теста", test_card_title: "Создать тест", test_card_desc: "Создавайте тесты с помощью ИИ", test_screen_title: "Создание теста", test_back_aria: "Назад", slides_card_title: "Создать слайды", slides_card_desc: "Подготовьте презентацию с помощью ИИ", slides_screen_title: "ИИ-слайды", referat_card_title:"Создать реферат", referat_card_desc:"Подготовьте академический реферат с ИИ", flashcard_create_card_title:"Создать флеш-карточку", flashcard_create_card_desc:"Создавайте карточки для запоминания", flashcard_create_screen_title:"Создание флеш-карточки", flashcard_create_front_label:"Лицевая сторона (вопрос/термин)", flashcard_create_front_placeholder:"Введите вопрос или термин", flashcard_create_back_label:"Обратная сторона (ответ/пояснение)", flashcard_create_back_placeholder:"Введите ответ или пояснение", flashcard_create_submit:"🗂️ Сохранить карточку", flashcard_create_required:"Введите вопрос и ответ.", flashcard_create_saved:"Карточка сохранена в Библиотека → Флеш-карточки.", flashcard_create_error:"Не удалось сохранить карточку. Попробуйте ещё раз.", referat_screen_title:"Создание реферата", referat_balance_title:"📄 Мои рефераты", referat_remaining:"осталось", referat_builder_title:"Создатель рефератов с ИИ", referat_builder_desc:"Подготовьте академический реферат по теме или учебному материалу.", referat_topic_label:"Тема реферата", referat_student_label:"Имя и фамилия студента", referat_university_label:"Университет / учебное заведение", referat_faculty_label:"Факультет", referat_group_label:"Группа", referat_subject_label:"Предмет", referat_reviewer_label:"Проверяющий преподаватель", referat_source_label:"Файл источника (PDF или DOCX, необязательно)", referat_topic_placeholder:"Введите тему реферата...", referat_student_placeholder:"Имя и фамилия", referat_university_placeholder:"Название учебного заведения", referat_faculty_placeholder:"Название факультета", referat_group_placeholder:"Номер группы", referat_subject_placeholder:"Название предмета", referat_reviewer_placeholder:"Имя и фамилия преподавателя", referat_choose_file:"Выбрать файл", referat_no_file:"Файл не выбран", referat_generate_btn:"📄 Создать реферат", referat_loading:"Подготовка реферата...", referat_need_input:"Введите тему или выберите PDF/DOCX файл.", referat_error:"Ошибка при создании реферата.", referat_file_selected:"Выбран файл: ", referat_status_total:"Всего: {limit} | Использовано: {used}", referat_bonus_count:"Бонус: {count}", slides_builder_title: "Создатель презентаций с ИИ", slides_title_section: "Титульные данные", slides_university_label: "Название университета и имя получателя", slides_university_placeholder: "Например: Ташкентский государственный университет — ректору", slides_student_label: "Имя студента и группа", slides_student_placeholder: "Например: Ирискулов Исломбек, группа AT-101", slides_builder_desc: "Создайте профессиональную презентацию по теме или материалу.", slides_topic_label: "Тема презентации", slides_topic_placeholder: "Например: Роль искусственного интеллекта в образовании", slides_coming_soon: "Модуль создания слайдов находится в разработке", slides_generation_ready: "Создайте PowerPoint по теме или материалу PDF/DOCX.", slides_source_label: "Дополнительный материал (PDF или DOCX, необязательно)", slides_choose_file: "Выбрать файл", slides_no_file: "Файл не выбран", slides_theme_tech: "Технологии", slides_theme_business: "Бизнес", slides_theme_infographic: "Инфографика", slides_theme_auto: "ИИ выберет сам", slides_theme_elegant: "Элегантный", slides_theme_nature: "Природа", slides_back_aria: "Назад", slides_theme_label: "Стиль дизайна", slides_theme_modern: "Modern", slides_theme_minimal: "Минимализм", slides_theme_academic: "Академический", slides_theme_creative: "Креативный", slides_generating: "Создание презентации...", slides_generate_success: "", slides_generate_error: "Ошибка при создании презентации.", slides_need_topic: "Введите тему или выберите PDF/DOCX файл.", slides_file_selected: "Выбран файл: ", slides_generate_btn: "Создать презентацию", slides_premium_note: "👑 Для пользователей Premium", slides_count_label: "Количество слайдов", slides_cost_label: "Требуется кредитов", slides_cost_loading: "Расчёт...", slides_cost_unit: "кредитов", slides_cost_insufficient: "Недостаточно кредитов", slides_cost_sufficient: "Баланс достаточен", slides_credit_balance_label: "💎 Мои кредиты", slides_credit_unit: "кредитов", slides_credit_caption: "Доступный баланс для создания слайдов", slides_credit_history_btn: "📜 История кредитов", slides_credit_history_empty: "Операций пока нет.", slides_credit_load_error: "Не удалось загрузить баланс. Попробуйте ещё раз.", slides_credit_added: "Кредиты начислены", slides_credit_spent: "Кредиты потрачены", slides_buy_title: "💎 Купить кредиты", slides_packages_loading: "Загрузка пакетов...", slides_package_buy: "Купить", slides_package_credits: "кредитов", slides_buy_sent: "Инструкция по оплате отправлена в Telegram-бот. Отправьте боту фото чека.", slides_buy_failed: "Не удалось начать покупку. Попробуйте ещё раз.", selected_file: "Выбрано: ", or_text: "или введите текст:",
                 btn_generate: "Создать тест 🚀", promo_1_title: "🤖 Создание теста с помощью AI", promo_1_desc: "Быстро создавайте тесты по теме, конспекту или учебнику.", promo_2_title: "👨‍🏫 Профессиональный учитель", promo_2_desc: "Управляйте группами, заданиями, сессиями и результатами учеников.", promo_3_title: "📝 Задания и групповые тесты", promo_3_desc: "Ученики входят через свою группу и проходят тест в установленное время.", promo_4_title: "📊 Результаты и 4 варианта", promo_4_desc: "Варианты A, B, C, D, результаты и удобный экспорт.", promo_5_title: "📚 Библиотека и вступление в группу", promo_5_desc: "Получайте доступ к тестам, карточкам и активным групповым тестам в одном месте.", promo_6_title: "🗂 Флеш-карточки", promo_6_desc: "Повторяйте важные термины, закрепляйте знания и запоминайте материал легче.", loading_status: "ИИ готовит тест", loading_substatus: "Анализируем материал и формируем вопросы...",
                 theme_title: "Тема", theme_desc: "Настройте внешний вид приложения под себя.", theme_teacher_aero: "Aero Premium", theme_ios_black: "iOS Black", theme_colorful: "Colorful Fusion", theme_nebula: "Nebula", theme_crystal: "Crystal Aurora", theme_quantum: "Quantum Aurora", wallpaper_title: "Обои", wallpaper_desc: "Настройте фон приложения под себя.", wallpaper_default: "Стандартные", wallpaper_aurora: "Aurora Glow", wallpaper_ocean: "Ocean Dream", wallpaper_sunset: "Sunset Horizon", wallpaper_emerald: "Emerald Mist", wallpaper_sakura: "Sakura Dream", wallpaper_cyber: "Cyber Pulse", wallpaper_cosmic: "Cosmic Violet", performance_mode_title: "⚡ Лёгкий режим", performance_mode_desc: "Уменьшает графические эффекты для более плавной работы на слабых телефонах.", performance_mode_on: "ВКЛ", performance_mode_off: "ВЫКЛ", select_lang: "Выберите язык системы:", app_version_title: "Версия приложения", vibration_title: "📳 Вибрация", vibration_desc: "Лёгкая вибрация при нажатии кнопок.", vibration_on: "ВКЛ", vibration_off: "ВЫКЛ", sound_title: "🔊 Звук", sound_desc: "Звуки воспроизводятся во время теста.", contact_admin: "Связаться с администратором", contact_admin_desc: "Если у вас есть вопрос или проблема, напишите нам.", sound_on: "ВКЛ", sound_off: "ВЫКЛ", btn_exit: "✖ Выход",
                 msg_no_tests: "У вас пока нет тестов.", msg_no_public: "Публичных тестов пока нет.",
@@ -14108,7 +14054,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
                 nav_create: "Create", nav_library: "Library", nav_teacher: "Teacher", teacher_active: "ACTIVE", teacher_center_title: "👨‍🏫 Professional Teacher Center", teacher_center_desc: "Groups, assignments, test sessions, 4 variants, results and exports — all in one place.", teacher_groups: "Groups", teacher_groups_desc: "Manage classes and groups", teacher_assignments: "Assignments", teacher_assignments_desc: "Assign a quiz to a group", teacher_variants: "4 variants", teacher_variants_desc: "A, B, C, D variants", teacher_results_title: "Results", teacher_results_desc: "Scores, ranking and statistics", teacher_session_title: "🚀 Start group quiz", teacher_session_note: "After creating a session, students enter the test through the “Join group” section without a link. Results are collected automatically.", teacher_variant_title: "🔄 Quiz variants", teacher_variant_note: "One quiz in 4 variants A, B, C, D with matching answer keys.", teacher_sessions_title: "📚 Active and previous sessions", teacher_group_name_required: "Enter a group name.", teacher_group_created: "Group created.", teacher_assignment_created: "Assignment was assigned to the group.", teacher_variant_label: "Variant", teacher_student: "Student", teacher_score: "Score", teacher_refresh: "Refresh", teacher_loading: "Loading...", nav_settings: "Settings", nav_premium: "Premium",
                 tab_tests: "❓ Quizzes", tab_public: "🌐 Public", tab_cards: "🗂️ Flashcards", student_group_join_title: "Join a group", student_group_join_desc: "Enter the 6-character group code provided by your teacher.", student_group_code_placeholder: "Example: A7K29P", student_group_join_btn: "➕ Join group", student_group_code_required: "Enter the group code.", student_group_not_found: "No active group was found with this code. Check the code.", student_group_joined: "You joined the group successfully.", student_group_already: "You are already a member of this group.", student_my_groups: "👥 My groups", student_no_groups: "You have not joined any groups yet.", student_active_tests: "🚀 Active tests", student_no_active_tests: "No active tests yet. It will appear here when the teacher starts a test.", student_test_start: "🚀 Start test", student_test_info: "📝 {total} questions · ⏱️ {duration} min", student_test_remaining: "Time left: {time}", student_new_test: "🔔 New test started", student_session_expired: "⏰ This test session has ended.", student_session_access: "Join the group first to enter this group test.", student_active_students: "Active students", student_completed_students: "Completed", student_time_up: "⏰ Time is up.", student_test_completed: "✅ Test completed", student_test_result: "Your result: {score}/{total} ({percent}%)",
                 placeholder_title: "Quiz title...", placeholder_text: "Paste your textbook content or notes here...",
-                upload_box: "Upload PDF / Word", upload_box_desc: "Upload a file to create a quiz", test_card_title: "Create a quiz", test_card_desc: "Create quizzes with AI", test_screen_title: "Create a quiz", test_back_aria: "Back", slides_card_title: "Create slides", slides_card_desc: "Build a presentation with AI", slides_screen_title: "AI Slides", referat_card_title:"Create a report", referat_card_desc:"Prepare an academic report with AI", photo_solver_card_title:"Solve test from photo", photo_solver_card_desc:"Upload a quiz photo and get the answers", flashcard_create_card_title:"Create Flashcards", flashcard_create_card_desc:"Make question-and-answer cards for studying", flashcard_create_screen_title:"Create Flashcard", flashcard_create_front_label:"Front (question/term)", flashcard_create_front_placeholder:"Enter a question or term", flashcard_create_back_label:"Back (answer/explanation)", flashcard_create_back_placeholder:"Enter an answer or explanation", flashcard_create_submit:"🗂️ Save Flashcard", flashcard_create_required:"Please enter both a question and an answer.", flashcard_create_saved:"Flashcard saved to Library → Flashcards.", flashcard_create_error:"Could not save the flashcard. Please try again.", referat_screen_title:"Create a report", referat_balance_title:"📄 My reports", referat_remaining:"remaining", referat_builder_title:"AI report creator", referat_builder_desc:"Create a structured academic report from a topic or study material.", referat_topic_label:"Report topic", referat_student_label:"Student full name", referat_university_label:"University / institution", referat_faculty_label:"Faculty", referat_group_label:"Group", referat_subject_label:"Subject", referat_reviewer_label:"Supervising teacher", referat_source_label:"Source file (PDF or DOCX, optional)", referat_topic_placeholder:"Enter the report topic...", referat_student_placeholder:"Full name", referat_university_placeholder:"Institution name", referat_faculty_placeholder:"Faculty name", referat_group_placeholder:"Group number", referat_subject_placeholder:"Subject name", referat_reviewer_placeholder:"Teacher’s full name", referat_choose_file:"Choose file", referat_no_file:"No file selected", referat_generate_btn:"📄 Create report", referat_loading:"Preparing report...", referat_need_input:"Enter a topic or choose a PDF/DOCX file.", referat_error:"An error occurred while creating the report.", referat_file_selected:"Selected file: ", referat_status_total:"Total: {limit} | Used: {used}", referat_bonus_count:"Bonus: {count}", slides_builder_title: "AI presentation creator", slides_title_section: "Title slide details", slides_university_label: "University and recipient name", slides_university_placeholder: "Example: Tashkent State University — To the Rector", slides_student_label: "Student name and group", slides_student_placeholder: "Example: Islombek Iriskulov, AT-101 group", slides_builder_desc: "Create a professional presentation from a topic or source material.", slides_topic_label: "Presentation topic", slides_topic_placeholder: "For example: The role of artificial intelligence in education", slides_coming_soon: "The slide generation module is in development", slides_generation_ready: "Create a PowerPoint from a topic or PDF/DOCX material.", slides_source_label: "Additional material (PDF or DOCX, optional)", slides_choose_file: "Choose file", slides_no_file: "No file selected", slides_theme_tech: "Tech", slides_theme_business: "Business", slides_theme_infographic: "Infographic", slides_theme_auto: "AI chooses automatically", slides_theme_elegant: "Elegant", slides_theme_nature: "Nature", slides_back_aria: "Back", slides_theme_label: "Design style", slides_theme_modern: "Modern", slides_theme_minimal: "Minimal", slides_theme_academic: "Academic", slides_theme_creative: "Creative", slides_generating: "Creating presentation...", slides_generate_success: "", slides_generate_error: "An error occurred while creating the presentation.", slides_need_topic: "Enter a topic or choose a PDF/DOCX file.", slides_file_selected: "Selected file: ", slides_generate_btn: "Create presentation", slides_premium_note: "👑 For Premium users", slides_count_label: "Number of slides", slides_cost_label: "Credits required", slides_cost_loading: "Calculating...", slides_cost_unit: "credits", slides_cost_insufficient: "Not enough credits", slides_cost_sufficient: "Balance is sufficient", slides_credit_balance_label: "💎 My credits", slides_credit_unit: "credits", slides_credit_caption: "Available balance for creating slides", slides_credit_history_btn: "📜 Credit history", slides_credit_history_empty: "No transactions yet.", slides_credit_load_error: "Could not load balance. Please try again.", slides_credit_added: "Credits added", slides_credit_spent: "Credits spent", slides_buy_title: "💎 Buy credits", slides_packages_loading: "Loading packages...", slides_package_buy: "Buy", slides_package_credits: "credits", slides_buy_sent: "Payment instructions were sent to the Telegram bot. Send the receipt photo to the bot.", slides_buy_failed: "Could not start the purchase. Please try again.", selected_file: "Selected: ", or_text: "or enter text:",
+                upload_box: "Upload PDF / Word", upload_box_desc: "Upload a file to create a quiz", test_card_title: "Create a quiz", test_card_desc: "Create quizzes with AI", test_screen_title: "Create a quiz", test_back_aria: "Back", slides_card_title: "Create slides", slides_card_desc: "Build a presentation with AI", slides_screen_title: "AI Slides", referat_card_title:"Create a report", referat_card_desc:"Prepare an academic report with AI", flashcard_create_card_title:"Create Flashcards", flashcard_create_card_desc:"Make question-and-answer cards for studying", flashcard_create_screen_title:"Create Flashcard", flashcard_create_front_label:"Front (question/term)", flashcard_create_front_placeholder:"Enter a question or term", flashcard_create_back_label:"Back (answer/explanation)", flashcard_create_back_placeholder:"Enter an answer or explanation", flashcard_create_submit:"🗂️ Save Flashcard", flashcard_create_required:"Please enter both a question and an answer.", flashcard_create_saved:"Flashcard saved to Library → Flashcards.", flashcard_create_error:"Could not save the flashcard. Please try again.", referat_screen_title:"Create a report", referat_balance_title:"📄 My reports", referat_remaining:"remaining", referat_builder_title:"AI report creator", referat_builder_desc:"Create a structured academic report from a topic or study material.", referat_topic_label:"Report topic", referat_student_label:"Student full name", referat_university_label:"University / institution", referat_faculty_label:"Faculty", referat_group_label:"Group", referat_subject_label:"Subject", referat_reviewer_label:"Supervising teacher", referat_source_label:"Source file (PDF or DOCX, optional)", referat_topic_placeholder:"Enter the report topic...", referat_student_placeholder:"Full name", referat_university_placeholder:"Institution name", referat_faculty_placeholder:"Faculty name", referat_group_placeholder:"Group number", referat_subject_placeholder:"Subject name", referat_reviewer_placeholder:"Teacher’s full name", referat_choose_file:"Choose file", referat_no_file:"No file selected", referat_generate_btn:"📄 Create report", referat_loading:"Preparing report...", referat_need_input:"Enter a topic or choose a PDF/DOCX file.", referat_error:"An error occurred while creating the report.", referat_file_selected:"Selected file: ", referat_status_total:"Total: {limit} | Used: {used}", referat_bonus_count:"Bonus: {count}", slides_builder_title: "AI presentation creator", slides_title_section: "Title slide details", slides_university_label: "University and recipient name", slides_university_placeholder: "Example: Tashkent State University — To the Rector", slides_student_label: "Student name and group", slides_student_placeholder: "Example: Islombek Iriskulov, AT-101 group", slides_builder_desc: "Create a professional presentation from a topic or source material.", slides_topic_label: "Presentation topic", slides_topic_placeholder: "For example: The role of artificial intelligence in education", slides_coming_soon: "The slide generation module is in development", slides_generation_ready: "Create a PowerPoint from a topic or PDF/DOCX material.", slides_source_label: "Additional material (PDF or DOCX, optional)", slides_choose_file: "Choose file", slides_no_file: "No file selected", slides_theme_tech: "Tech", slides_theme_business: "Business", slides_theme_infographic: "Infographic", slides_theme_auto: "AI chooses automatically", slides_theme_elegant: "Elegant", slides_theme_nature: "Nature", slides_back_aria: "Back", slides_theme_label: "Design style", slides_theme_modern: "Modern", slides_theme_minimal: "Minimal", slides_theme_academic: "Academic", slides_theme_creative: "Creative", slides_generating: "Creating presentation...", slides_generate_success: "", slides_generate_error: "An error occurred while creating the presentation.", slides_need_topic: "Enter a topic or choose a PDF/DOCX file.", slides_file_selected: "Selected file: ", slides_generate_btn: "Create presentation", slides_premium_note: "👑 For Premium users", slides_count_label: "Number of slides", slides_cost_label: "Credits required", slides_cost_loading: "Calculating...", slides_cost_unit: "credits", slides_cost_insufficient: "Not enough credits", slides_cost_sufficient: "Balance is sufficient", slides_credit_balance_label: "💎 My credits", slides_credit_unit: "credits", slides_credit_caption: "Available balance for creating slides", slides_credit_history_btn: "📜 Credit history", slides_credit_history_empty: "No transactions yet.", slides_credit_load_error: "Could not load balance. Please try again.", slides_credit_added: "Credits added", slides_credit_spent: "Credits spent", slides_buy_title: "💎 Buy credits", slides_packages_loading: "Loading packages...", slides_package_buy: "Buy", slides_package_credits: "credits", slides_buy_sent: "Payment instructions were sent to the Telegram bot. Send the receipt photo to the bot.", slides_buy_failed: "Could not start the purchase. Please try again.", selected_file: "Selected: ", or_text: "or enter text:",
                 btn_generate: "Create test 🚀", promo_1_title: "🤖 Create quizzes with AI", promo_1_desc: "Quickly create a quiz from a topic, notes, or a textbook.", promo_2_title: "👨‍🏫 Professional Teacher", promo_2_desc: "Manage groups, assignments, sessions, and student results.", promo_3_title: "📝 Assignments and group quizzes", promo_3_desc: "Students join through their group and take the test within the set time.", promo_4_title: "📊 Results and 4 variants", promo_4_desc: "A, B, C, D variants, results, and convenient export options.", promo_5_title: "📚 Library and group joining", promo_5_desc: "Access quizzes, flashcards, and active group tests in one place.", promo_6_title: "🗂 Flashcards", promo_6_desc: "Review key terms, reinforce your knowledge, and remember information more easily.", loading_status: "AI is preparing your quiz", loading_substatus: "Analyzing the material and generating questions...",
                 theme_title: "Theme", theme_desc: "Customize the look of the app to your liking.", theme_teacher_aero: "Aero Premium", theme_ios_black: "iOS Black", theme_colorful: "Colorful Fusion", theme_nebula: "Nebula", theme_crystal: "Crystal Aurora", theme_quantum: "Quantum Aurora", wallpaper_title: "Wallpaper", wallpaper_desc: "Customize the app background to your liking.", wallpaper_default: "Default", wallpaper_aurora: "Aurora Glow", wallpaper_ocean: "Ocean Dream", wallpaper_sunset: "Sunset Horizon", wallpaper_emerald: "Emerald Mist", wallpaper_sakura: "Sakura Dream", wallpaper_cyber: "Cyber Pulse", wallpaper_cosmic: "Cosmic Violet", performance_mode_title: "⚡ Lite Mode", performance_mode_desc: "Reduces graphic effects for smoother performance on less powerful phones.", performance_mode_on: "ON", performance_mode_off: "OFF", select_lang: "Select system language:", app_version_title: "App version", vibration_title: "📳 Vibration", vibration_desc: "Light vibration when buttons are tapped.", vibration_on: "ON", vibration_off: "OFF", sound_title: "🔊 Sound", sound_desc: "Sounds play during the quiz.", contact_admin: "Contact Admin", contact_admin_desc: "If you have a question or problem, contact us.", sound_on: "ON", sound_off: "OFF", btn_exit: "✖ Exit",
                 msg_no_tests: "You don't have any quizzes yet.", msg_no_public: "No public quizzes available yet.",
@@ -14184,8 +14130,6 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
                         desc.innerText += creditLabel;
                         const referatLimit = Math.max(0, Number(item.referat_limit) || 0);
                         desc.innerText += currentLang === 'ru' ? ` • ${referatLimit} реферат(а)` : currentLang === 'en' ? ` • ${referatLimit} reports` : ` • ${referatLimit} ta referat`;
-                        const photoLimit = Math.max(0, Number(item.photo_solver_limit) || 0);
-                        desc.innerText += currentLang === 'ru' ? ` • ${photoLimit} фото-кредитов` : currentLang === 'en' ? ` • ${photoLimit} photo credits` : ` • ${photoLimit} ta surat krediti`;
                     }
                 }
             });
@@ -14971,267 +14915,6 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             }
         }
 
-
-        let PHOTO_SOLVER_CLIENT_MAX = 30;
-        let photoSolverSelectedFiles = [];
-        const photoSolverText = {
-          uz:{title:'Suratdan test yechish',balance:'Suratdan yechish limitim',remaining:'ta surat qoldi',desc:'Bir jo‘natishda 30 tagacha test suratini tanlang yoki kameradan suratga olib qo‘shing. Javoblar qisqa bo‘ladi, izohsiz.',choose:'Galereyadan suratlar tanlash',file:'JPG / PNG / WEBP · 30 tagacha',camera:'📷 Kamera',cameraHint:'Suratga olib qo‘shish',clear:'🗑️ Tozalash',submit:'📸 Tanlangan suratlarni tahlil qilish',preparing:'Suratlar yuborishga tayyorlanmoqda...',loading:'Gemini tanlangan suratlarni tahlil qilmoqda...',need:'Avval kamida bitta surat tanlang.',tooMany:'Bir jo‘natishda 30 tagacha surat yuborish mumkin.',error:'Suratlarni tahlil qilib bo‘lmadi. Qayta urinib ko‘ring.',total:'Jami limit: {limit} ta surat | Ishlatilgan: {used}',limit:'Bu jo‘natish uchun surat krediti yetarli emas. Tarif limitini tekshiring.',added:'surat tanlandi',clearDone:'Tanlangan suratlar tozalandi.'},
-          ru:{title:'Решить тест по фото',balance:'Мой лимит фото',remaining:'фото осталось',desc:'Выберите до 30 фото теста за одну отправку или добавляйте снимки с камеры. Ответы будут краткими, без пояснений.',choose:'Выбрать фото из галереи',file:'JPG / PNG / WEBP · до 30',camera:'📷 Камера',cameraHint:'Сделать и добавить фото',clear:'🗑️ Очистить',submit:'📸 Анализировать выбранные фото',preparing:'Подготовка фото к отправке...',loading:'Gemini анализирует выбранные фото...',need:'Сначала выберите хотя бы одно фото.',tooMany:'За одну отправку можно отправить до 30 фото.',error:'Не удалось проанализировать фото. Попробуйте ещё раз.',total:'Всего: {limit} фото | Использовано: {used}',limit:'Недостаточно фото-кредитов для этой отправки. Проверьте лимит тарифа.',added:'фото выбрано',clearDone:'Выбранные фото удалены.'},
-          en:{title:'Solve quiz from photos',balance:'My photo limit',remaining:'photos left',desc:'Select up to 30 quiz photos at once or add pictures using the camera. Answers will be short, without explanations.',choose:'Choose photos from gallery',file:'JPG / PNG / WEBP · up to 30',camera:'📷 Camera',cameraHint:'Take and add a photo',clear:'🗑️ Clear',submit:'📸 Analyze selected photos',preparing:'Preparing photos for upload...',loading:'Gemini is analyzing the selected photos...',need:'Please select at least one photo.',tooMany:'You can send up to 30 photos at once.',error:'Could not analyze the photos. Please try again.',total:'Total: {limit} photos | Used: {used}',limit:'Not enough photo credits for this batch. Check your plan limit.',added:'photos selected',clearDone:'Selected photos cleared.'}
-        };
-        function photoSolverLang(){return photoSolverText[currentLang]||photoSolverText.uz;}
-        function openPhotoSolverScreen(){
-          const t=photoSolverLang(); document.getElementById('photo-solver-title').textContent=t.title; document.getElementById('photo-solver-balance-label').textContent=t.balance;
-          document.getElementById('photo-solver-desc').textContent=t.desc.replace('30',PHOTO_SOLVER_CLIENT_MAX); document.getElementById('photo-solver-choose').textContent=t.choose;
-          document.getElementById('photo-solver-camera-label').textContent=t.camera; document.getElementById('photo-solver-camera-hint').textContent=t.cameraHint;
-          document.getElementById('photo-solver-clear-label').textContent=t.clear; document.getElementById('photo-solver-submit').textContent=t.submit;
-          document.getElementById('photo-solver-status').textContent=''; document.getElementById('photo-solver-result').style.display='none';
-          renderPhotoSolverSelection(); switchScreen('photo-solver'); loadPhotoSolverStatus();
-        }
-        function addPhotoSolverFiles(fileList){
-          const t=photoSolverLang(); const incoming=Array.from(fileList||[]).filter(f=>f&&f.type&&f.type.startsWith('image/'));
-          const available=PHOTO_SOLVER_CLIENT_MAX-photoSolverSelectedFiles.length;
-          if(available<=0){document.getElementById('photo-solver-status').textContent=t.tooMany;return;}
-          photoSolverSelectedFiles=photoSolverSelectedFiles.concat(incoming.slice(0,available));
-          if(incoming.length>available)document.getElementById('photo-solver-status').textContent=t.tooMany;
-          renderPhotoSolverSelection(); document.getElementById('photo-solver-result').style.display='none';
-        }
-        function photoSolverFileChanged(input){addPhotoSolverFiles(input.files);input.value='';}
-        function photoSolverCameraChanged(input){addPhotoSolverFiles(input.files);input.value='';}
-
-        // Kamera galereyadan mustaqil ochiladi: WebRTC live preview + canvas capture.
-        let photoSolverCameraStream = null;
-        let photoSolverCameraModal = null;
-        const photoSolverCameraUi = {
-          uz:{title:'Kamera',cancel:'Bekor qilish',capture:'📸 Suratga olish',switch:'🔄 Kamerani almashtirish',starting:'Kamera ochilmoqda...',permission:'Kameraga ruxsat berilmadi. Telegram yoki brauzer sozlamalaridan kamera ruxsatini yoqing.',unavailable:'Bu qurilmada kamerani bevosita ochib bo‘lmadi. Galereyadan surat tanlab ko‘ring.',captureError:'Suratga olib bo‘lmadi. Qayta urinib ko‘ring.'},
-          ru:{title:'Камера',cancel:'Отмена',capture:'📸 Сделать фото',switch:'🔄 Сменить камеру',starting:'Открываем камеру...',permission:'Нет доступа к камере. Разрешите доступ к камере в настройках Telegram или браузера.',unavailable:'Не удалось открыть камеру на этом устройстве. Попробуйте выбрать фото из галереи.',captureError:'Не удалось сделать фото. Попробуйте ещё раз.'},
-          en:{title:'Camera',cancel:'Cancel',capture:'📸 Take photo',switch:'🔄 Switch camera',starting:'Opening camera...',permission:'Camera permission was denied. Allow camera access in Telegram or browser settings.',unavailable:'Could not open the camera on this device. Please choose a photo from the gallery.',captureError:'Could not capture the photo. Please try again.'}
-        };
-        function photoSolverCameraText(){return photoSolverCameraUi[currentLang]||photoSolverCameraUi.uz;}
-        function stopPhotoSolverCamera(){
-          if(photoSolverCameraStream){photoSolverCameraStream.getTracks().forEach(track=>track.stop());photoSolverCameraStream=null;}
-          const video=photoSolverCameraModal&&photoSolverCameraModal.querySelector('video');
-          if(video){video.pause();video.srcObject=null;}
-        }
-        function closePhotoSolverCamera(){
-          stopPhotoSolverCamera();
-          if(photoSolverCameraModal){photoSolverCameraModal.remove();photoSolverCameraModal=null;}
-          document.body.style.overflow='';
-        }
-        async function openPhotoSolverCamera(){
-          const t=photoSolverCameraText();
-          if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){
-            document.getElementById('photo-solver-status').textContent=t.unavailable;
-            return;
-          }
-          closePhotoSolverCamera();
-          const modal=document.createElement('div');
-          modal.id='photo-solver-camera-modal';
-          modal.style.cssText='position:fixed;inset:0;z-index:19000;background:rgba(2,8,16,.97);display:flex;flex-direction:column;padding:16px;box-sizing:border-box;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));';
-          modal.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;font-size:18px;font-weight:800;margin-bottom:14px"><span>'+t.title+'</span><button type="button" data-camera-close style="border:1px solid rgba(255,255,255,.3);border-radius:9px;background:rgba(255,255,255,.12);color:#fff;padding:9px 13px;font-size:14px">'+t.cancel+'</button></div><div style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.2)"><video autoplay playsinline muted style="width:100%;height:100%;object-fit:contain;transform:scale(1);transform-origin:center center;transition:transform .08s linear"></video><div data-camera-count style="position:absolute;top:12px;right:12px;z-index:3;padding:7px 11px;border-radius:20px;background:rgba(0,0,0,.72);border:1px solid rgba(0,210,255,.7);color:#fff;font-size:13px;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.35)">📸 0 / 30</div><div data-camera-flash style="position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none"></div><div data-camera-loading style="position:absolute;color:#fff;text-align:center;padding:20px">'+t.starting+'</div></div><div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:0 4px;color:#fff"><span data-camera-zoom-label style="font-size:13px;font-weight:700;white-space:nowrap">🔍 1.0x</span><input data-camera-zoom type="range" min="1" max="3" step="0.1" value="1" style="flex:1;min-width:0;accent-color:#00d2ff;height:28px"></div><div style="display:flex;gap:10px;margin-top:10px"><button type="button" data-camera-switch style="flex:1;padding:15px 8px;border-radius:10px;border:1px solid rgba(0,210,255,.5);background:rgba(0,120,215,.22);color:#fff;font-weight:700">'+t.switch+'</button><button type="button" data-camera-capture style="flex:1;padding:15px 8px;border-radius:10px;border:1px solid #00d2ff;background:linear-gradient(180deg,#00a4ef,#005a9e);color:#fff;font-weight:800">'+t.capture+'</button></div>';
-          document.body.appendChild(modal);photoSolverCameraModal=modal;document.body.style.overflow='hidden';
-          const video=modal.querySelector('video'),loading=modal.querySelector('[data-camera-loading]');
-          const countBadge=modal.querySelector('[data-camera-count]');
-          const flashOverlay=modal.querySelector('[data-camera-flash]');
-          const zoomInput=modal.querySelector('[data-camera-zoom]');
-          const updateCameraCount=()=>{
-            if(countBadge)countBadge.textContent='📸 '+photoSolverSelectedFiles.length+' / '+PHOTO_SOLVER_CLIENT_MAX;
-          };
-          updateCameraCount();
-          const zoomLabel=modal.querySelector('[data-camera-zoom-label]');
-          let facingMode='environment';
-          let nativeZoomSupported=false;
-          let digitalZoom=1;
-          const applyCameraZoom=async()=>{
-            const zoom=Math.max(1,Number(zoomInput.value)||1);
-            zoomLabel.textContent='🔍 '+zoom.toFixed(1)+'x';
-            const track=photoSolverCameraStream&&photoSolverCameraStream.getVideoTracks()[0];
-            if(track&&nativeZoomSupported){
-              try{
-                await track.applyConstraints({advanced:[{zoom:zoom}]});
-                digitalZoom=1;
-                video.style.transform='scale(1)';
-                return;
-              }catch(e){nativeZoomSupported=false;}
-            }
-            digitalZoom=zoom;
-            video.style.transform='scale('+zoom+')';
-          };
-          zoomInput.addEventListener('input',applyCameraZoom);
-          const startStream=async()=>{
-            stopPhotoSolverCamera();
-            try{
-              photoSolverCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facingMode},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:30}}});
-              if(!photoSolverCameraModal)return;
-              video.srcObject=photoSolverCameraStream;
-              await video.play();
-              const track=photoSolverCameraStream.getVideoTracks()[0];
-              // Qurilma qo‘llasa, uzluksiz avtofokusni yoqamiz.
-              try{
-                const cameraCaps=track&&track.getCapabilities?track.getCapabilities():{};
-                if(cameraCaps.focusMode&&cameraCaps.focusMode.includes('continuous')){
-                  await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
-                }
-              }catch(focusError){}
-              let zoomMax=3;
-              try{
-                const capabilities=track&&track.getCapabilities?track.getCapabilities():{};
-                nativeZoomSupported=!!(capabilities.zoom&&Number(capabilities.zoom.max)>Number(capabilities.zoom.min));
-                if(nativeZoomSupported)zoomMax=Math.max(1,Math.min(8,Number(capabilities.zoom.max)));
-              }catch(e){nativeZoomSupported=false;}
-              zoomInput.min='1';zoomInput.max=String(zoomMax);zoomInput.step='0.1';zoomInput.value='1';
-              digitalZoom=1;video.style.transform='scale(1)';zoomLabel.textContent='🔍 1.0x';
-              loading.style.display='none';
-            }catch(err){
-              if(!photoSolverCameraModal)return;
-              loading.textContent=(err&& (err.name==='NotAllowedError'||err.name==='PermissionDeniedError'))?t.permission:t.unavailable;
-              modal.querySelector('[data-camera-capture]').disabled=true;
-              modal.querySelector('[data-camera-switch]').disabled=true;
-            }
-          };
-          modal.querySelector('[data-camera-close]').addEventListener('click',closePhotoSolverCamera);
-          modal.querySelector('[data-camera-switch]').addEventListener('click',()=>{
-            facingMode=facingMode==='environment'?'user':'environment';
-            loading.textContent=t.starting;loading.style.display='block';
-            modal.querySelector('[data-camera-capture]').disabled=false;
-            startStream();
-          });
-          modal.querySelector('[data-camera-capture]').addEventListener('click',()=>{
-            const captureButton=modal.querySelector('[data-camera-capture]');
-            try{
-              if(!video.videoWidth||!video.videoHeight)throw new Error('camera_not_ready');
-              if(captureButton.disabled)return;
-              captureButton.disabled=true;
-              // Har bosishda tugma va preview qisqa chaqnab, surat olinganini bildiradi.
-              if(flashOverlay){
-                flashOverlay.getAnimations().forEach(animation=>animation.cancel());
-                flashOverlay.animate([{opacity:0},{opacity:.82,offset:.35},{opacity:0}],{duration:260,easing:'ease-out'});
-              }
-              if(captureButton.animate){
-                captureButton.animate([
-                  {filter:'brightness(1)',transform:'scale(1)'},
-                  {filter:'brightness(2.2)',transform:'scale(.94)',boxShadow:'0 0 24px rgba(255,255,255,.95)'},
-                  {filter:'brightness(1.2)',transform:'scale(1)',boxShadow:'0 0 16px rgba(0,255,170,.8)'}
-                ],{duration:300,easing:'ease-out'});
-              }
-              try{if(navigator.vibrate)navigator.vibrate(35);}catch(vibrateError){}
-              const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-              const ctx=canvas.getContext('2d');
-              if(digitalZoom>1.001){
-                const cropWidth=video.videoWidth/digitalZoom,cropHeight=video.videoHeight/digitalZoom;
-                const sx=(video.videoWidth-cropWidth)/2,sy=(video.videoHeight-cropHeight)/2;
-                ctx.drawImage(video,sx,sy,cropWidth,cropHeight,0,0,canvas.width,canvas.height);
-              }else{
-                ctx.drawImage(video,0,0,canvas.width,canvas.height);
-              }
-              canvas.toBlob(blob=>{
-                if(!blob){
-                  document.getElementById('photo-solver-status').textContent=t.captureError;
-                  captureButton.disabled=false;return;
-                }
-                const previousCount=photoSolverSelectedFiles.length;
-                const file=new File([blob],'camera-'+Date.now()+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
-                addPhotoSolverFiles([file]);
-                updateCameraCount();
-                const status=document.getElementById('photo-solver-status');
-                if(photoSolverSelectedFiles.length>previousCount){
-                  if(status)status.textContent=photoSolverSelectedFiles.length+' ta surat qo‘shildi. Yana suratga olishingiz mumkin.';
-                }
-                captureButton.disabled=false;
-              },'image/jpeg',0.96);
-            }catch(e){
-              document.getElementById('photo-solver-status').textContent=t.captureError;
-              if(captureButton)captureButton.disabled=false;
-            }
-          });
-          await startStream();
-        }
-        function clearPhotoSolverFiles(){photoSolverSelectedFiles=[];renderPhotoSolverSelection();document.getElementById('photo-solver-status').textContent=photoSolverLang().clearDone;}
-        function renderPhotoSolverSelection(){
-          const t=photoSolverLang(); const count=photoSolverSelectedFiles.length;
-          document.getElementById('photo-solver-selected-count').textContent=count+' / '+PHOTO_SOLVER_CLIENT_MAX;
-          document.getElementById('photo-solver-file-name').textContent=count?count+' '+t.added:t.file.replace('30',PHOTO_SOLVER_CLIENT_MAX);
-          document.getElementById('photo-solver-selected-list').textContent=count?photoSolverSelectedFiles.map((f,i)=>(i+1)+'. '+f.name).join(' · '):'';
-        }
-        async function loadPhotoSolverStatus(){
-          try{const r=await fetch(`${BASE_URL}/api/photo-solver/status?user_id=${userId}`,{headers:{'X-Telegram-Init-Data':tg.initData}});const d=await r.json();if(!r.ok)throw new Error();const t=photoSolverLang();PHOTO_SOLVER_CLIENT_MAX=Math.min(30,Math.max(1,Number(d.max_images)||30));renderPhotoSolverSelection();document.getElementById('photo-solver-desc').textContent=t.desc.replace('30',PHOTO_SOLVER_CLIENT_MAX);document.getElementById('photo-solver-remaining').textContent=d.remaining===null?'∞':d.remaining;document.getElementById('photo-solver-remaining-label').textContent=t.remaining;document.getElementById('photo-solver-usage-meta').textContent=t.total.replace('{limit}',d.limit===-1?'∞':d.limit).replace('{used}',d.used);}
-          catch(e){document.getElementById('photo-solver-usage-meta').textContent='';}
-        }
-        async function photoSolverCompressImage(file){
-          try{
-            if(!window.createImageBitmap||!document.createElement('canvas').toBlob)return file;
-            const bitmap=await createImageBitmap(file);const maxSide=1800;const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
-            if(scale===1&&file.size<900*1024){bitmap.close&&bitmap.close();return file;}
-            const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-            const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close&&bitmap.close();
-            const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.88));if(!blob)return file;
-            const safeName=(file.name||'quiz-photo').replace(/\.[^.]+$/,'');return new File([blob],safeName+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
-          }catch(e){return file;}
-        }
-        function cleanPhotoSolverAnswer(raw){
-          // Surat sarlavhalarini olib tashlaymiz va barcha javoblarni
-          // yagona, uzluksiz raqamlangan alohida qatorlarda ko'rsatamiz.
-          const lines=String(raw||'')
-            .replace(/\r/g,'\n')
-            .replace(/\*{1,2}/g,'')
-            .split('\n')
-            .map(line=>line.replace(/^\s*[-•]+\s*/,'').trim())
-            .filter(Boolean);
-
-          const answers=[];
-          const isPhotoHeader=line=>/^(?:📷\s*)?Surat\s+\d+\s*:?\s*$/i.test(line);
-          const isAnswerStart=line=>{
-            const cleaned=line
-              .replace(/^Savol\s+\d+(?:\s*\/\s*\d+)?\s*:\s*/i,'')
-              .replace(/^\d+[.)]\s*/,'')
-              .trim();
-            return /^(?:[A-DА-ГЁ])\s*🟢|^🟢|^⚠️/i.test(cleaned);
-          };
-
-          let current='';
-          for(const originalLine of lines){
-            if(isPhotoHeader(originalLine)) continue;
-
-            let line=originalLine
-              // Gemini ba'zan savol raqamini ham javobga qo'shib yuboradi.
-              .replace(/^Savol\s+\d+(?:\s*\/\s*\d+)?\s*:\s*/i,'')
-              .replace(/^\d+[.)]\s*/,'')
-              .replace(/^📷\s*/,'')
-              .trim();
-            if(!line) continue;
-
-            if(isAnswerStart(line)){
-              if(current) answers.push(current.trim());
-              current=line;
-            } else if(current) {
-              // Javob izohi yoki formula keyingi satrga o'tgan bo'lsa,
-              // uni ayni javobga biriktiramiz.
-              current+=' '+line;
-            } else {
-              current=line;
-            }
-          }
-          if(current) answers.push(current.trim());
-
-          return answers
-            .map(item=>item.replace(/\s+/g,' ').replace(/\s+([,.;])/g,'$1').trim())
-            .filter(Boolean)
-            .map((item,index)=>(index+1)+'. '+item)
-            .join('\n');
-        }
-        async function solveTestFromPhoto(){
-          const button=document.getElementById('photo-solver-submit'),status=document.getElementById('photo-solver-status'),result=document.getElementById('photo-solver-result'),t=photoSolverLang();
-          if(!photoSolverSelectedFiles.length){status.textContent=t.need;return;}if(photoSolverSelectedFiles.length>PHOTO_SOLVER_CLIENT_MAX){status.textContent=t.tooMany;return;}
-          button.disabled=true;status.textContent=t.preparing;result.style.display='none';
-          setAIGenerationLock(true,'photo');
-          try{const prepared=[];for(const file of photoSolverSelectedFiles)prepared.push(await photoSolverCompressImage(file));
-            const form=new FormData();form.append('user_id',String(userId));prepared.forEach((file)=>form.append('image_files',file,file.name));status.textContent=t.loading;
-            const response=await fetch(`${BASE_URL}/api/photo-solver/solve`,{method:'POST',headers:{'X-Telegram-Init-Data':tg.initData},body:form});const data=await response.json();
-            if(!response.ok){if(response.status===402)status.textContent=data.detail||t.limit;else status.textContent=data.detail||t.error;return;}
-            result.textContent=cleanPhotoSolverAnswer(data.answer)||t.error;result.style.display='block';status.textContent='';photoSolverSelectedFiles=[];renderPhotoSolverSelection();await loadPhotoSolverStatus();
-          }catch(e){status.textContent=t.error;}finally{setAIGenerationLock(false,'photo');button.disabled=false;}
-        }
-
         let referatGeneratedFiles = null;
         async function openReferatScreen(){switchScreen('referat');loadReferatStatus();}
         function openFlashcardCreateScreen(){switchScreen('flashcard-create');}
@@ -15302,7 +14985,6 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
 
         function switchScreen(screenName, swipeDirection) {
             if (aiGenerationLocked) return;
-            if (photoSolverCameraModal) closePhotoSolverCamera();
             const nextScreen = document.getElementById(`${screenName}-screen`);
             if (!nextScreen) return;
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active','swipe-enter-left','swipe-enter-right'));
@@ -15489,16 +15171,6 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             };
             if (mode === 'slides') {
                 const copy = slideText[currentLang] || slideText.uz;
-                if (title) title.innerText = copy.title;
-                if (subtitle) subtitle.innerText = copy.subtitle;
-                if (note) note.innerText = copy.note;
-            } else if (mode === 'photo') {
-                const photoText = {
-                    uz: {title:'Gemini suratlarni tahlil qilmoqda...', subtitle:'Tanlangan suratlar ko‘rib chiqilmoqda va javoblar tayyorlanmoqda.', note:'Iltimos kuting. Suratlar tahlili yakunlangunicha ilova boshqaruvlari vaqtincha bloklangan.'},
-                    ru: {title:'Gemini анализирует фотографии...', subtitle:'Выбранные фотографии обрабатываются, ответы подготавливаются.', note:'Пожалуйста, подождите. Управление приложением временно заблокировано до завершения анализа фотографий.'},
-                    en: {title:'Gemini is analyzing your photos...', subtitle:'Your selected photos are being processed and the answers are being prepared.', note:'Please wait. App controls are temporarily locked until photo analysis is complete.'}
-                };
-                const copy = photoText[currentLang] || photoText.uz;
                 if (title) title.innerText = copy.title;
                 if (subtitle) subtitle.innerText = copy.subtitle;
                 if (note) note.innerText = copy.note;
