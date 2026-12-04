@@ -15098,7 +15098,18 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
               canvas.toBlob(blob=>{
                 if(!blob){document.getElementById('photo-solver-status').textContent=t.captureError;return;}
                 const file=new File([blob],'camera-'+Date.now()+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
-                addPhotoSolverFiles([file]);closePhotoSolverCamera();
+                addPhotoSolverFiles([file]);
+                // Bir kamera seansida ketma-ket suratga olish: stream ochiq qoladi,
+                // shuning uchun har bir suratdan keyin ruxsat qayta so'ralmaydi.
+                const count=photoSolverSelectedFiles.length;
+                const status=document.getElementById('photo-solver-status');
+                if(status)status.textContent=count+' ta surat qo‘shildi. Yana suratga olishingiz mumkin.';
+                const captureButton=modal.querySelector('[data-camera-capture]');
+                if(captureButton){
+                  captureButton.disabled=false;
+                  captureButton.style.boxShadow='0 0 12px rgba(0,210,255,.45)';
+                  setTimeout(()=>{if(captureButton.isConnected)captureButton.style.boxShadow='';},350);
+                }
               },'image/jpeg',0.92);
             }catch(e){document.getElementById('photo-solver-status').textContent=t.captureError;}
           });
