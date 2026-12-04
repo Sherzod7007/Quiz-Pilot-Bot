@@ -462,23 +462,6 @@ FREE_QUIZ_LIMIT = _env_free_limit("FREE_QUIZ_LIMIT", 3)
 FREE_PUBLIC_LIMIT = _env_free_limit("FREE_PUBLIC_LIMIT", 3)
 FREE_FLASHCARD_LIMIT = _env_free_limit("FREE_FLASHCARD_LIMIT", 3)
 
-# Suratdagi test savollariga javob topish — tarif/bepul limitlari Railway Variables orqali.
-PHOTO_SOLVER_ENABLED = os.getenv("PHOTO_SOLVER_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
-PHOTO_SOLVER_FREE_LIMIT = _env_free_limit("PHOTO_SOLVER_FREE_LIMIT", 1)
-PHOTO_SOLVER_PERIOD_DAYS = _env_positive_int("PHOTO_SOLVER_PERIOD_DAYS", 30)
-PHOTO_SOLVER_TARIFF_LIMITS = {
-    "daily": _env_positive_int("PHOTO_SOLVER_LIMIT_DAILY", 3, minimum=0),
-    "weekly": _env_positive_int("PHOTO_SOLVER_LIMIT_WEEKLY", 12, minimum=0),
-    "monthly": _env_positive_int("PHOTO_SOLVER_LIMIT_MONTHLY", 30, minimum=0),
-    "teachers": _env_positive_int("PHOTO_SOLVER_LIMIT_TEACHERS", 50, minimum=0),
-}
-PHOTO_SOLVER_MAX_FILE_MB = max(1, min(15, int(os.getenv("PHOTO_SOLVER_MAX_FILE_MB", "8"))))
-PHOTO_SOLVER_MAX_IMAGES = max(1, min(30, int(os.getenv("PHOTO_SOLVER_MAX_IMAGES", "30"))))
-PHOTO_SOLVER_MAX_TOTAL_MB = max(PHOTO_SOLVER_MAX_FILE_MB, min(100, int(os.getenv("PHOTO_SOLVER_MAX_TOTAL_MB", "40"))))
-PHOTO_SOLVER_MAX_QUESTIONS = max(1, min(50, int(os.getenv("PHOTO_SOLVER_MAX_QUESTIONS", "20"))))
-logging.info("Suratdan test yechish sozlamalari Railway'dan yuklandi | faol=%s | bepul=%s/%s kun | tarif_limitlari=%s | rasm_limit=%s MB | bir_jo'natish_max=%s surat | umumiy_hajm=%s MB | savol_limit=%s",
-             PHOTO_SOLVER_ENABLED, PHOTO_SOLVER_FREE_LIMIT, PHOTO_SOLVER_PERIOD_DAYS, PHOTO_SOLVER_TARIFF_LIMITS, PHOTO_SOLVER_MAX_FILE_MB, PHOTO_SOLVER_MAX_IMAGES, PHOTO_SOLVER_MAX_TOTAL_MB, PHOTO_SOLVER_MAX_QUESTIONS)
-
 def format_free_limit(limit, lang="uz"):
     if limit == -1:
         return {"uz": "Cheksiz", "ru": "Безлимитно", "en": "Unlimited"}.get(lang, "Cheksiz")
@@ -533,10 +516,23 @@ def localized_tariff_name(plan_key: str, lang: str) -> str:
 MESSAGES = {
     "uz": {
         "welcome": (
-            "👋 *Salom, {name}!*\n\n"
-            "🎓 *Quiz AI* — ✨Sun’iy intellekt yordamida ta’lim materiallarini tez va oson tayyorlang!\n\n"
-            "🔴 *Ilovadan foydalanish Videoqo‘llanmalari rasmiy guruhimizda!*\n\n"
-            "👉 *👥 Videoqo‘llanmalar:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "👋 *Salom, {name}!*\n"
+            "🎓 *Quiz AI* — Sunʼiy intellekt yordamida test va slaydlar yaratuvchi ilova.\n\n"
+            "✨ *Ilova imkoniyatlari:*\n"
+            "🤖 SI yordamida matn, PDF yoki DOCX dan test va slaydlar yaratish.\n"
+            "📚 Testlarni Kutubxona bo'limida saqlash va ishlash.\n"
+            "🌐 Ommaviy testlardan foydalanish.\n"
+            "🗂 Flash Kartochkalar orqali takrorlash.\n"
+            "👥 Guruhlarga qo'shilish va guruh testlarida qatnashish.\n"
+            "👨‍🏫 O'qituvchilar uchun Professional vositalar.\n"
+            "📊 Natijalarni qulay ko'rish va tahlil qilish.\n"
+            "🔊 Ovoz va vibratsiya sozlamalari.\n"
+            "🌍 O'zbek, Русский va English tillari.\n"
+            "🆓 *Bepul (har 30 kunda):* AI test — {quiz_limit}, ommaviy test — {public_limit}, Flash Kartochka — {flashcard_limit}, Referat — {referat_limit}.\n"
+            "👑 *Premium:* limitlarsiz foydalanish imkoniyati.\n\n"
+            "📌 *Eslatma:* Premium bo'limida «Tariflarni faollashtirish» tugmasi bosilganda yangi oyna ochiladi. Shu oynadagi «Chekni yuborish» tugmasini bosing — bu sizni botga qaytaradi. Soʻng toʻlov chekini rasm yoki skrinshot shaklida yuboring.\n\n"
+            "💬 *Bizning rasmiy guruhimiz:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "🔴 *Ilovada test, slaydlar yaratish va Premium olish usullari guruhimizga video shaklida joylashtirilgan, tanishib chiqing.*\n\n"
         ),
         "open_app": "Ilovani ochish 📱",
         "payment_prompt": (
@@ -570,10 +566,23 @@ MESSAGES = {
     },
     "ru": {
         "welcome": (
-            "👋 *Привет, {name}!*\n\n"
-            "🎓 *Quiz AI* — ✨Быстро и легко создавайте образовательные материалы с помощью искусственного интеллекта!\n\n"
-            "🔴 *Видеоуроки по использованию приложения в нашей Официальной группе!*\n\n"
-            "👉 *👥 Видеоприложения:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "👋 *Привет, {name}!*\n"
+            "🎓 *Quiz AI* — Приложение, которое создает тесты и слайды с использованием искусственного интеллекта.\n\n"
+            "✨ *Возможности приложения:*\n"
+            "🤖 Создавайте тесты и слайды из текста, PDF или DOCX с помощью ИИ.\n"
+            "📚 Сохранение и прохождение тестов в разделе «Библиотека».\n"
+            "🌐 Публичные тесты.\n"
+            "🗂 Флеш-карточки для повторения материала.\n"
+            "👥 Вступление в группы и участие в групповых тестах.\n"
+            "👨‍🏫 Профессиональные инструменты для учителей.\n"
+            "📊 Удобный просмотр и анализ результатов.\n"
+            "🔊 Настройки звука и вибрации.\n"
+            "🌍 Узбекский, русский и английский языки.\n"
+            "🆓 *Бесплатно (каждые 30 дней):* AI-тесты — {quiz_limit}, публичные тесты — {public_limit}, флеш-карточки — {flashcard_limit}, рефераты — {referat_limit}.\n"
+            "👑 *Premium:* использование без лимитов.\n\n"
+            "📌 *Примечание:* В разделе Премиум при нажатии на кнопку «Активировать тарифы» откроется новое окно. Нажмите в этом окне кнопку «Отправить чек» — это вернёт вас в бот. Затем отправьте чек об оплате в виде фото или скриншота.\n\n"
+            "💬 *Наша официальная группа:* [Quiz AI Официальный Чат](https://t.me/Quiz_AI_Chat)\n\n"
+            "🔴 *Способы создания тестов, слайдов и получения Премиума в приложении опубликованы в нашей группе в виде видео, пожалуйста, ознакомьтесь.*\n\n"
         ),
         "open_app": "Открыть приложение 📱",
         "payment_prompt": (
@@ -606,10 +615,23 @@ MESSAGES = {
     },
     "en": {
         "welcome": (
-            "👋 *Hello, {name}!*\n\n"
-            "🎓 *Quiz AI* — ✨Create educational materials quickly and easily with artificial intelligence!\n\n"
-            "🔴 *Using the application video applications in our official group!*\n\n"
-            "👉 *👥 Video calls:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "👋 *Hello, {name}!*\n"
+            "🎓 *Quiz AI* — An app that creates tests and slides using artificial intelligence.\n\n"
+            "✨ *App features:*\n"
+            "🤖 Create tests and slides from text, PDF or DOCX using AI.\n"
+            "📚 Save and take quizzes in the Library.\n"
+            "🌐 Public quizzes.\n"
+            "🗂 Flashcards for revision.\n"
+            "👥 Join groups and participate in group quizzes.\n"
+            "👨‍🏫 Professional tools for teachers.\n"
+            "📊 Easy results viewing and analysis.\n"
+            "🔊 Sound and vibration settings.\n"
+            "🌍 Uzbek, Russian and English languages.\n"
+            "🆓 *Free (every 30 days):* AI quizzes — {quiz_limit}, public quizzes — {public_limit}, flashcards — {flashcard_limit}, reports — {referat_limit}.\n"
+            "👑 *Premium:* unlimited usage.\n\n"
+            "📌 *Note:* In the Premium section, when you click on the «Activate tariffs» button, a new window opens. Click the «Send receipt» button in this window — this will return you to the bot. Then send the payment receipt in the form of a photo or screenshot.\n\n"
+            "💬 *Our official group:* [Quiz AI Official Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "🔴 *Methods for creating tests, slides and getting Premium in the app have been posted in our group as a video, please check them out.*\n\n"
         ),
         "open_app": "Open App 📱",
         "payment_prompt": (
@@ -3402,268 +3424,6 @@ def read_root(request: Request):
     return response
 
 
-# --- SURATDAGI TESTNI GEMINI VISION ORQALI YECHISH ---
-def _photo_solver_cycle_and_limit(user_id: int):
-    conn = _connect_db()
-    try:
-        row = conn.execute("SELECT created_at,status,plan_key,premium_until FROM users WHERE user_id=?", (int(user_id),)).fetchone()
-        if not row:
-            raise HTTPException(status_code=404, detail="Foydalanuvchi bazadan topilmadi.")
-        created_at, status, plan_key, premium_until = row
-        now = int(time.time())
-        if is_active_paid_status(status or "", premium_until or 0):
-            plan = get_plan_key(status or "", plan_key or "")
-            return f"premium:{plan}:{int(premium_until or 0)}", int(PHOTO_SOLVER_TARIFF_LIMITS.get(plan, 0)), True
-        period = max(1, PHOTO_SOLVER_PERIOD_DAYS) * 86400
-        anchor = int(created_at or now)
-        cycle_no = max(0, (now - anchor) // period)
-        cycle_start = anchor + cycle_no * period
-        return f"free:{cycle_start}", int(PHOTO_SOLVER_FREE_LIMIT), False
-    finally:
-        conn.close()
-
-
-def _photo_solver_usage(user_id: int):
-    cycle, limit, paid = _photo_solver_cycle_and_limit(user_id)
-    conn = _connect_db()
-    try:
-        conn.execute("CREATE TABLE IF NOT EXISTS photo_solver_usage (user_id INTEGER NOT NULL, cycle_key TEXT NOT NULL, used_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, PRIMARY KEY(user_id,cycle_key))")
-        row = conn.execute("SELECT used_count FROM photo_solver_usage WHERE user_id=? AND cycle_key=?", (int(user_id), cycle)).fetchone()
-        used = int(row[0] or 0) if row else 0
-        return {"limit":limit,"used":used,"remaining":None if limit == -1 else max(0,limit-used),"paid":paid}
-    finally:
-        conn.close()
-
-
-@app.get("/api/photo-solver/status")
-def api_photo_solver_status(request: Request, user_id: int):
-    if getattr(request.state, "telegram_user_id", None) != int(user_id):
-        raise HTTPException(status_code=403, detail="Telegram foydalanuvchi ID mos kelmadi")
-    return {"status":"ok", "max_images":PHOTO_SOLVER_MAX_IMAGES, **_photo_solver_usage(user_id)}
-
-
-@app.post("/api/photo-solver/solve")
-def api_photo_solver_solve(
-    request: Request,
-    user_id: int = Form(...),
-    image_files: List[UploadFile] = File(default=[]),
-    image_file: Optional[UploadFile] = File(default=None),
-):
-    """Bir so'rovda bir nechta test suratini tahlil qiladi; limit har bir surat uchun sarflanadi."""
-    if getattr(request.state, "telegram_user_id", None) != int(user_id):
-        raise HTTPException(status_code=403, detail="Telegram foydalanuvchi ID mos kelmadi")
-    if not PHOTO_SOLVER_ENABLED:
-        raise HTTPException(status_code=503, detail="Suratdan test yechish xizmati vaqtincha o‘chirilgan.")
-    if not GOOGLE_API_KEYS:
-        raise HTTPException(status_code=503, detail="AI xizmati sozlanmagan.")
-
-    # Eski Mini App versiyasi image_file yuborsa ham ishlayversin.
-    uploads = [f for f in (image_files or []) if f and f.filename]
-    if image_file and image_file.filename:
-        uploads.append(image_file)
-    if not uploads:
-        raise HTTPException(status_code=400, detail="Kamida bitta surat tanlang.")
-    if len(uploads) > PHOTO_SOLVER_MAX_IMAGES:
-        raise HTTPException(status_code=413, detail=f"Bir jo‘natishda ko‘pi bilan {PHOTO_SOLVER_MAX_IMAGES} ta surat yuborish mumkin.")
-
-    accepted = {"image/jpeg", "image/png", "image/webp"}
-    image_parts = []
-    total_bytes = 0
-    for index, upload in enumerate(uploads, 1):
-        mime = (upload.content_type or "").lower()
-        if mime not in accepted:
-            raise HTTPException(status_code=415, detail=f"{index}-surat JPG, PNG yoki WEBP bo‘lishi kerak.")
-        raw = upload.file.read(PHOTO_SOLVER_MAX_FILE_MB * 1024 * 1024 + 1)
-        if not raw:
-            raise HTTPException(status_code=400, detail=f"{index}-surat bo‘sh.")
-        if len(raw) > PHOTO_SOLVER_MAX_FILE_MB * 1024 * 1024:
-            raise HTTPException(status_code=413, detail=f"{index}-surat hajmi {PHOTO_SOLVER_MAX_FILE_MB} MB limitdan oshdi.")
-        total_bytes += len(raw)
-        if total_bytes > PHOTO_SOLVER_MAX_TOTAL_MB * 1024 * 1024:
-            raise HTTPException(status_code=413, detail=f"Suratlarning umumiy hajmi {PHOTO_SOLVER_MAX_TOTAL_MB} MB dan oshmasligi kerak.")
-        image_parts.append((raw, mime))
-
-    image_count = len(image_parts)
-    cycle, limit, paid = _photo_solver_cycle_and_limit(user_id)
-    conn = _connect_db(timeout=30)
-    job_id = uuid.uuid4().hex
-    reserved = 0
-    try:
-        conn.execute("PRAGMA busy_timeout=30000")
-        conn.execute("CREATE TABLE IF NOT EXISTS photo_solver_usage (user_id INTEGER NOT NULL, cycle_key TEXT NOT NULL, used_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, PRIMARY KEY(user_id,cycle_key))")
-        conn.execute("BEGIN IMMEDIATE")
-        row = conn.execute("SELECT used_count FROM photo_solver_usage WHERE user_id=? AND cycle_key=?", (int(user_id), cycle)).fetchone()
-        used = int(row[0] or 0) if row else 0
-        if limit != -1 and used + image_count > limit:
-            conn.rollback()
-            logging.info("Suratdan test yechish limiti yetarli emas | foydalanuvchi=%s | kerak=%s | qolgan=%s", user_id, image_count, max(0, limit-used))
-            raise HTTPException(status_code=402, detail=f"Bu jo‘natish uchun {image_count} ta surat krediti kerak. Qolgan limit: {max(0, limit-used)}.")
-        conn.execute(
-            "INSERT INTO photo_solver_usage(user_id,cycle_key,used_count,updated_at) VALUES(?,?,?,?) "
-            "ON CONFLICT(user_id,cycle_key) DO UPDATE SET used_count=used_count+excluded.used_count,updated_at=excluded.updated_at",
-            (int(user_id), cycle, image_count, int(time.time())),
-        )
-        conn.commit()
-        reserved = image_count
-    except HTTPException:
-        raise
-    except Exception:
-        conn.rollback()
-        logging.exception("Suratdan test yechish limitini band qilishda xatolik | foydalanuvchi=%s", user_id)
-        raise HTTPException(status_code=500, detail="Limitni tekshirishda xatolik yuz berdi.")
-    finally:
-        conn.close()
-
-    acquired_queue = False
-    acquired_ai = False
-    try:
-        acquired_queue = ai_queue_slots.acquire(timeout=min(AI_TOTAL_TIMEOUT, 180))
-        if not acquired_queue:
-            raise HTTPException(status_code=503, detail="AI navbati band. Birozdan so‘ng qayta urinib ko‘ring.")
-        acquired_ai = gemini_semaphore.acquire(timeout=min(AI_REQUEST_TIMEOUT, 120))
-        if not acquired_ai:
-            raise HTTPException(status_code=503, detail="AI xizmati band. Birozdan so‘ng qayta urinib ko‘ring.")
-        user_lang = get_user_lang(user_id)
-        answer_language = {"uz":"O‘zbek tilida", "ru":"Rus tilida", "en":"In English"}.get(user_lang, "O‘zbek tilida")
-
-        # Katta to'plamni kichik guruhlarga ajratish surat-javob mosligini yaxshilaydi.
-        photo_batch_size = max(1, min(10, _env_positive_int("PHOTO_SOLVER_BATCH_SIZE", 5)))
-        photo_batch_size = min(photo_batch_size, image_count)
-        start = _next_generation_key_start(len(GOOGLE_API_KEYS))
-        models = list(dict.fromkeys((GEMINI_MODEL, GEMINI_FALLBACK_MODEL)))
-        answer_sections = []
-        missing_photo_sections = []
-
-        for batch_start in range(0, image_count, photo_batch_size):
-            batch = image_parts[batch_start:batch_start + photo_batch_size]
-            first_photo_number = batch_start + 1
-            expected_photo_numbers = list(range(first_photo_number, first_photo_number + len(batch)))
-
-            prompt = (
-                "Siz test rasmlarini sinchiklab o'qiydigan mutaxassissiz. "
-                f"Bu so'rovda {len(batch)} ta rasm bor; ular umumiy to'plamdagi "
-                f"{expected_photo_numbers[0]}–{expected_photo_numbers[-1]}-rasmlardir. "
-                "ENG MUHIM: har bir rasmni alohida tahlil qiling. Bir rasmdagi savol yoki javobni "
-                "boshqa rasmga ko'chirmang. Rasmlar orasida savollar raqamini davom ettirmang va "
-                "global raqamlash qilmang. "
-                "Har bir rasm uchun aynan bitta ichki belgi yozing: 📷 Surat N (N — umumiy tartib raqami). "
-                "Bu belgi faqat rasmlarni serverda to'g'ri moslashtirish uchun; ilova foydalanuvchiga uni ko'rsatmaydi. "
-                f"Belgidan keyin faqat shu rasmda ko'ringan savollarning javoblarini yozing (ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta). "
-                "Har bir javobni alohida qatorda yozing, savollarni rasm ichida yoki rasmlar orasida qayta raqamlamang. "
-                "Format: B 🟢 — y − 5 yoki C 🟢 — n₁ · n₂ · ... · nₖ. "
-                "Variant harfi bo'lmasa: 🟢 — qisqa javob. O'qilmagan savol uchun: ⚠️ — Aniqlab bo'lmadi. "
-                "Rasmda savol bo'lmasa, sarlavha ostida ⚠️ — Savol topilmadi deb yozing. "
-                "Har bir yuborilgan rasm uchun sarlavha bo'lishi shart. "
-                "Uzun izoh, yechim bosqichlari, savol matnini ko'chirish, kirish va yakuniy gaplar kerak emas. "
-                f"Javob tilini {answer_language} qiling. Oddiy matn qaytaring; Markdown va jadval ishlatmang. "
-                "Sarlavha va javoblar orasida ortiqcha bo'sh qator qoldirmang."
-            )
-
-            contents = []
-            for local_index, (raw, mime) in enumerate(batch):
-                global_photo_number = first_photo_number + local_index
-                contents.append(f"Quyidagi rasm — umumiy to'plamdagi {global_photo_number}-rasm:")
-                contents.append(genai_types.Part.from_bytes(data=raw, mime_type=mime))
-            contents.append(prompt)
-
-            batch_answer = None
-            last_error = None
-            batch_key_start = (start + batch_start) % len(GOOGLE_API_KEYS)
-            for model_name in models:
-                for offset in range(min(len(GOOGLE_API_KEYS), 4)):
-                    key_index = (batch_key_start + offset) % len(GOOGLE_API_KEYS)
-                    try:
-                        client = genai.Client(
-                            api_key=GOOGLE_API_KEYS[key_index],
-                            http_options=genai_types.HttpOptions(timeout=min(AI_REQUEST_TIMEOUT, 120) * 1000),
-                        )
-                        response = client.models.generate_content(
-                            model=model_name,
-                            contents=contents,
-                            config=genai_types.GenerateContentConfig(
-                                temperature=0.1,
-                                max_output_tokens=min(8000, 500 + 350 * len(batch)),
-                            ),
-                        )
-                        batch_answer = (response.text or "").strip()
-                        if batch_answer:
-                            break
-                    except Exception as exc:
-                        last_error = exc
-                        status_code = _ai_http_status_code(exc)
-                        logging.warning(
-                            "Suratdan test yechish Gemini so'rovi bajarilmadi | ish=%s | suratlar=%s-%s | model=%s | kalit_tartib=%s | http=%s | sabab=%s",
-                            job_id, expected_photo_numbers[0], expected_photo_numbers[-1],
-                            model_name, key_index + 1, status_code, _safe_ai_error_text(exc),
-                        )
-                        if status_code not in (429, 500, 502, 503, 504):
-                            break
-                if batch_answer:
-                    break
-            if not batch_answer:
-                raise RuntimeError(_safe_ai_error_text(last_error or "Gemini javob bermadi"))
-
-            # Sarlavhalar bo'yicha ajratish: yo'qolgan rasmga boshqa rasm javobini
-            # biriktirmaymiz, balki foydalanuvchiga aniqlanmaganini ochiq ko'rsatamiz.
-            header_re = re.compile(r"(?im)^\s*(?:📷\s*)?Surat\s+(\d+)\s*:?\s*(.*)$")
-            matches = list(header_re.finditer(batch_answer))
-            parsed_sections = {}
-            for match_index, match in enumerate(matches):
-                photo_number = int(match.group(1))
-                section_end = matches[match_index + 1].start() if match_index + 1 < len(matches) else len(batch_answer)
-                inline_body = (match.group(2) or "").strip()
-                following_body = batch_answer[match.end():section_end].strip()
-                section_text = "\n".join(part for part in (inline_body, following_body) if part)
-                if photo_number in expected_photo_numbers:
-                    parsed_sections.setdefault(photo_number, []).append(section_text)
-
-            for photo_number in expected_photo_numbers:
-                pieces = [part for part in parsed_sections.get(photo_number, []) if part]
-                if pieces:
-                    section_body = "\n".join(pieces)
-                else:
-                    section_body = "⚠️ — Javobni ushbu suratga ishonchli bog'lab bo'lmadi."
-                    missing_photo_sections.append(photo_number)
-                answer_sections.append(f"📷 Surat {photo_number}\n{section_body}")
-
-        answer = "\n".join(answer_sections).strip()
-        answer = re.sub(r"[ \t]+", " ", answer)
-        answer = re.sub(r"\n[ \t]*\n+", "\n", answer)
-        if missing_photo_sections:
-            logging.warning(
-                "Suratdan test javobida ayrim suratlar uchun alohida bo'lim topilmadi | ish=%s | suratlar=%s",
-                job_id, ",".join(map(str, missing_photo_sections)),
-            )
-        logging.info(
-            "Suratdan test yechish yakunlandi | foydalanuvchi=%s | ish=%s | suratlar=%s | guruh_hajmi=%s | guruhlar=%s | javob_belgisi=%s | tarif=%s",
-            user_id, job_id, image_count, photo_batch_size,
-            math.ceil(image_count / photo_batch_size), len(answer), "premium" if paid else "bepul",
-        )
-        return {"status":"ok", "answer":answer, "images_processed":image_count, "usage":_photo_solver_usage(user_id)}
-    except HTTPException:
-        if reserved:
-            conn2 = _connect_db()
-            try:
-                conn2.execute("UPDATE photo_solver_usage SET used_count=MAX(0,used_count-?),updated_at=? WHERE user_id=? AND cycle_key=?", (reserved,int(time.time()),int(user_id),cycle)); conn2.commit()
-            finally:
-                conn2.close()
-        raise
-    except Exception:
-        if reserved:
-            conn2 = _connect_db()
-            try:
-                conn2.execute("UPDATE photo_solver_usage SET used_count=MAX(0,used_count-?),updated_at=? WHERE user_id=? AND cycle_key=?", (reserved,int(time.time()),int(user_id),cycle)); conn2.commit()
-            finally:
-                conn2.close()
-        logging.exception("Suratdan test yechish muvaffaqiyatsiz | foydalanuvchi=%s | ish=%s | limit_qaytarildi=%s", user_id, job_id, reserved)
-        raise HTTPException(status_code=502, detail="Rasmdagi savollarni tahlil qilib bo‘lmadi. Surat krediti qaytarildi, qayta urinib ko‘ring.")
-    finally:
-        if acquired_ai:
-            gemini_semaphore.release()
-        if acquired_queue:
-            ai_queue_slots.release()
-
-
 @app.get("/api/tariff-config")
 def get_tariff_config():
     """Mini App uchun Railway'dagi joriy tariflar va ommaga ko'rsatiladigan karta raqami."""
@@ -3677,7 +3437,6 @@ def get_tariff_config():
                 "names": item["names"],
                 "slide_credits": SLIDE_TARIFF_CREDITS.get(key, 0),
                 "referat_limit": REFERAT_TARIFF_LIMITS.get(key, 0),
-                "photo_solver_limit": PHOTO_SOLVER_TARIFF_LIMITS.get(key, 0),
             }
             for key, item in TARIFFS.items()
         },
@@ -3687,14 +3446,12 @@ def get_tariff_config():
             "public": None if FREE_PUBLIC_LIMIT == -1 else FREE_PUBLIC_LIMIT,
             "flashcard": None if FREE_FLASHCARD_LIMIT == -1 else FREE_FLASHCARD_LIMIT,
             "referat": None if REFERAT_FREE_LIMIT == -1 else REFERAT_FREE_LIMIT,
-            "photo_solver": None if PHOTO_SOLVER_FREE_LIMIT == -1 else PHOTO_SOLVER_FREE_LIMIT,
         },
         "free_limits_display": {
             "quiz": {lang: format_free_limit(FREE_QUIZ_LIMIT, lang) for lang in ("uz", "ru", "en")},
             "public": {lang: format_free_limit(FREE_PUBLIC_LIMIT, lang) for lang in ("uz", "ru", "en")},
             "flashcard": {lang: format_free_limit(FREE_FLASHCARD_LIMIT, lang) for lang in ("uz", "ru", "en")},
             "referat": {lang: format_free_limit(REFERAT_FREE_LIMIT, lang) for lang in ("uz", "ru", "en")},
-            "photo_solver": {lang: format_free_limit(PHOTO_SOLVER_FREE_LIMIT, lang) for lang in ("uz", "ru", "en")},
         },
     }
 
