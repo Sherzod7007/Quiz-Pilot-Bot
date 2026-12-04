@@ -15075,12 +15075,13 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
           const button=document.getElementById('photo-solver-submit'),status=document.getElementById('photo-solver-status'),result=document.getElementById('photo-solver-result'),t=photoSolverLang();
           if(!photoSolverSelectedFiles.length){status.textContent=t.need;return;}if(photoSolverSelectedFiles.length>PHOTO_SOLVER_CLIENT_MAX){status.textContent=t.tooMany;return;}
           button.disabled=true;status.textContent=t.preparing;result.style.display='none';
+          setAIGenerationLock(true,'photo');
           try{const prepared=[];for(const file of photoSolverSelectedFiles)prepared.push(await photoSolverCompressImage(file));
             const form=new FormData();form.append('user_id',String(userId));prepared.forEach((file)=>form.append('image_files',file,file.name));status.textContent=t.loading;
             const response=await fetch(`${BASE_URL}/api/photo-solver/solve`,{method:'POST',headers:{'X-Telegram-Init-Data':tg.initData},body:form});const data=await response.json();
             if(!response.ok){if(response.status===402)status.textContent=data.detail||t.limit;else status.textContent=data.detail||t.error;return;}
             result.textContent=cleanPhotoSolverAnswer(data.answer)||t.error;result.style.display='block';status.textContent='';photoSolverSelectedFiles=[];renderPhotoSolverSelection();await loadPhotoSolverStatus();
-          }catch(e){status.textContent=t.error;}finally{button.disabled=false;}
+          }catch(e){status.textContent=t.error;}finally{setAIGenerationLock(false,'photo');button.disabled=false;}
         }
 
         let referatGeneratedFiles = null;
@@ -15339,6 +15340,16 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             };
             if (mode === 'slides') {
                 const copy = slideText[currentLang] || slideText.uz;
+                if (title) title.innerText = copy.title;
+                if (subtitle) subtitle.innerText = copy.subtitle;
+                if (note) note.innerText = copy.note;
+            } else if (mode === 'photo') {
+                const photoText = {
+                    uz: {title:'Gemini suratlarni tahlil qilmoqda...', subtitle:'Tanlangan suratlar ko‘rib chiqilmoqda va javoblar tayyorlanmoqda.', note:'Iltimos kuting. Suratlar tahlili yakunlangunicha ilova boshqaruvlari vaqtincha bloklangan.'},
+                    ru: {title:'Gemini анализирует фотографии...', subtitle:'Выбранные фотографии обрабатываются, ответы подготавливаются.', note:'Пожалуйста, подождите. Управление приложением временно заблокировано до завершения анализа фотографий.'},
+                    en: {title:'Gemini is analyzing your photos...', subtitle:'Your selected photos are being processed and the answers are being prepared.', note:'Please wait. App controls are temporarily locked until photo analysis is complete.'}
+                };
+                const copy = photoText[currentLang] || photoText.uz;
                 if (title) title.innerText = copy.title;
                 if (subtitle) subtitle.innerText = copy.subtitle;
                 if (note) note.innerText = copy.note;
