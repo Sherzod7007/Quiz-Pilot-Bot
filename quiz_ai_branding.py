@@ -180,7 +180,12 @@ def _find_safe_pdf_position(page, preferred, page_width, page_height, size, marg
         if not text or not text.strip():
             return
         try:
-            x, y = float(tm[4]), float(tm[5])
+            # pypdf visitor_text gives text coordinates in tm, while cm
+            # carries the text object's position on the actual PDF page.
+            # Combine both affine matrices to get page-space coordinates.
+            cm = cm or [1, 0, 0, 1, 0, 0]
+            x = float(cm[0]) * float(tm[4]) + float(cm[2]) * float(tm[5]) + float(cm[4])
+            y = float(cm[1]) * float(tm[4]) + float(cm[3]) * float(tm[5]) + float(cm[5])
             font_size = max(5.0, float(font_size or 10))
             font_name = (font_dict or {}).get("/BaseFont", "Helvetica")
             try:
