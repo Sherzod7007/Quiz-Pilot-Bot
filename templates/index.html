@@ -13575,7 +13575,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             <input type="file" id="photo-solver-camera" accept="image/*" capture="environment" hidden onchange="photoSolverCameraChanged(this)">
             <button type="button" class="upload-box create-tool-card" style="width:100%;min-height:100px" onclick="document.getElementById('photo-solver-file').click()"><span class="create-tool-icon">🖼️</span><span class="create-tool-title" id="photo-solver-choose">Galereyadan suratlar tanlash</span><span class="create-tool-desc" id="photo-solver-file-name">JPG / PNG / WEBP · 30 tagacha</span></button>
             <div style="display:flex;gap:10px;margin-top:10px">
-              <button type="button" class="upload-box create-tool-card" style="flex:1;min-height:62px;padding:10px" onclick="document.getElementById('photo-solver-camera').click()"><span class="create-tool-title" id="photo-solver-camera-label">📷 Kamera</span><span class="create-tool-desc" id="photo-solver-camera-hint">Suratga olib qo‘shish</span></button>
+              <button type="button" class="upload-box create-tool-card" style="flex:1;min-height:62px;padding:10px" onclick="openPhotoSolverCamera()"><span class="create-tool-title" id="photo-solver-camera-label">📷 Kamera</span><span class="create-tool-desc" id="photo-solver-camera-hint">Suratga olib qo‘shish</span></button>
               <button type="button" class="upload-box create-tool-card" style="flex:1;min-height:62px;padding:10px" onclick="clearPhotoSolverFiles()"><span class="create-tool-title" id="photo-solver-clear-label">🗑️ Tozalash</span><span class="create-tool-desc" id="photo-solver-selected-count">0 / 30</span></button>
             </div>
             <div id="photo-solver-selected-list" class="referat-status-meta" style="margin-top:8px;word-break:break-word"></div>
@@ -14998,6 +14998,76 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
         }
         function photoSolverFileChanged(input){addPhotoSolverFiles(input.files);input.value='';}
         function photoSolverCameraChanged(input){addPhotoSolverFiles(input.files);input.value='';}
+
+        // Kamera galereyadan mustaqil ochiladi: WebRTC live preview + canvas capture.
+        let photoSolverCameraStream = null;
+        let photoSolverCameraModal = null;
+        const photoSolverCameraUi = {
+          uz:{title:'Kamera',cancel:'Bekor qilish',capture:'📸 Suratga olish',switch:'🔄 Kamerani almashtirish',starting:'Kamera ochilmoqda...',permission:'Kameraga ruxsat berilmadi. Telegram yoki brauzer sozlamalaridan kamera ruxsatini yoqing.',unavailable:'Bu qurilmada kamerani bevosita ochib bo‘lmadi. Galereyadan surat tanlab ko‘ring.',captureError:'Suratga olib bo‘lmadi. Qayta urinib ko‘ring.'},
+          ru:{title:'Камера',cancel:'Отмена',capture:'📸 Сделать фото',switch:'🔄 Сменить камеру',starting:'Открываем камеру...',permission:'Нет доступа к камере. Разрешите доступ к камере в настройках Telegram или браузера.',unavailable:'Не удалось открыть камеру на этом устройстве. Попробуйте выбрать фото из галереи.',captureError:'Не удалось сделать фото. Попробуйте ещё раз.'},
+          en:{title:'Camera',cancel:'Cancel',capture:'📸 Take photo',switch:'🔄 Switch camera',starting:'Opening camera...',permission:'Camera permission was denied. Allow camera access in Telegram or browser settings.',unavailable:'Could not open the camera on this device. Please choose a photo from the gallery.',captureError:'Could not capture the photo. Please try again.'}
+        };
+        function photoSolverCameraText(){return photoSolverCameraUi[currentLang]||photoSolverCameraUi.uz;}
+        function stopPhotoSolverCamera(){
+          if(photoSolverCameraStream){photoSolverCameraStream.getTracks().forEach(track=>track.stop());photoSolverCameraStream=null;}
+          const video=photoSolverCameraModal&&photoSolverCameraModal.querySelector('video');
+          if(video){video.pause();video.srcObject=null;}
+        }
+        function closePhotoSolverCamera(){
+          stopPhotoSolverCamera();
+          if(photoSolverCameraModal){photoSolverCameraModal.remove();photoSolverCameraModal=null;}
+          document.body.style.overflow='';
+        }
+        async function openPhotoSolverCamera(){
+          const t=photoSolverCameraText();
+          if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){
+            document.getElementById('photo-solver-status').textContent=t.unavailable;
+            return;
+          }
+          closePhotoSolverCamera();
+          const modal=document.createElement('div');
+          modal.id='photo-solver-camera-modal';
+          modal.style.cssText='position:fixed;inset:0;z-index:19000;background:rgba(2,8,16,.97);display:flex;flex-direction:column;padding:16px;box-sizing:border-box;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));';
+          modal.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;font-size:18px;font-weight:800;margin-bottom:14px"><span>'+t.title+'</span><button type="button" data-camera-close style="border:1px solid rgba(255,255,255,.3);border-radius:9px;background:rgba(255,255,255,.12);color:#fff;padding:9px 13px;font-size:14px">'+t.cancel+'</button></div><div style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.2)"><video autoplay playsinline muted style="width:100%;height:100%;object-fit:contain"></video><div data-camera-loading style="position:absolute;color:#fff;text-align:center;padding:20px">'+t.starting+'</div></div><div style="display:flex;gap:10px;margin-top:14px"><button type="button" data-camera-switch style="flex:1;padding:15px 8px;border-radius:10px;border:1px solid rgba(0,210,255,.5);background:rgba(0,120,215,.22);color:#fff;font-weight:700">'+t.switch+'</button><button type="button" data-camera-capture style="flex:1;padding:15px 8px;border-radius:10px;border:1px solid #00d2ff;background:linear-gradient(180deg,#00a4ef,#005a9e);color:#fff;font-weight:800">'+t.capture+'</button></div>';
+          document.body.appendChild(modal);photoSolverCameraModal=modal;document.body.style.overflow='hidden';
+          const video=modal.querySelector('video'),loading=modal.querySelector('[data-camera-loading]');
+          let facingMode='environment';
+          const startStream=async()=>{
+            stopPhotoSolverCamera();
+            try{
+              photoSolverCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facingMode},width:{ideal:1920},height:{ideal:1080}}});
+              if(!photoSolverCameraModal)return;
+              video.srcObject=photoSolverCameraStream;
+              await video.play();
+              loading.style.display='none';
+            }catch(err){
+              if(!photoSolverCameraModal)return;
+              loading.textContent=(err&& (err.name==='NotAllowedError'||err.name==='PermissionDeniedError'))?t.permission:t.unavailable;
+              modal.querySelector('[data-camera-capture]').disabled=true;
+              modal.querySelector('[data-camera-switch]').disabled=true;
+            }
+          };
+          modal.querySelector('[data-camera-close]').addEventListener('click',closePhotoSolverCamera);
+          modal.querySelector('[data-camera-switch]').addEventListener('click',()=>{
+            facingMode=facingMode==='environment'?'user':'environment';
+            loading.textContent=t.starting;loading.style.display='block';
+            modal.querySelector('[data-camera-capture]').disabled=false;
+            startStream();
+          });
+          modal.querySelector('[data-camera-capture]').addEventListener('click',()=>{
+            try{
+              if(!video.videoWidth||!video.videoHeight)throw new Error('camera_not_ready');
+              const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+              canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+              canvas.toBlob(blob=>{
+                if(!blob){document.getElementById('photo-solver-status').textContent=t.captureError;return;}
+                const file=new File([blob],'camera-'+Date.now()+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+                addPhotoSolverFiles([file]);closePhotoSolverCamera();
+              },'image/jpeg',0.92);
+            }catch(e){document.getElementById('photo-solver-status').textContent=t.captureError;}
+          });
+          await startStream();
+        }
         function clearPhotoSolverFiles(){photoSolverSelectedFiles=[];renderPhotoSolverSelection();document.getElementById('photo-solver-status').textContent=photoSolverLang().clearDone;}
         function renderPhotoSolverSelection(){
           const t=photoSolverLang(); const count=photoSolverSelectedFiles.length;
@@ -15154,6 +15224,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
 
         function switchScreen(screenName, swipeDirection) {
             if (aiGenerationLocked) return;
+            if (photoSolverCameraModal) closePhotoSolverCamera();
             const nextScreen = document.getElementById(`${screenName}-screen`);
             if (!nextScreen) return;
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active','swipe-enter-left','swipe-enter-right'));
