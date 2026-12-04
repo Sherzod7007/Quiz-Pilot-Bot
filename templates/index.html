@@ -15013,7 +15013,9 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
               compact.push(line);
               continue;
             }
-            compact.push(line.replace(/^Savol\s+(\d+)\s*:/i,'$1.'));
+            compact.push(line
+              .replace(/^Savol\s+\d+\s*:\s*/i,'')
+              .replace(/^\d+[.)]\s+(?=[A-DА-ГЁ])/i,''));
           }
           return compact.join('\n').trim();
         }
