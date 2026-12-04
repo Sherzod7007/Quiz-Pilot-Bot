@@ -13560,7 +13560,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             <div id="photo-solver-selected-list" class="referat-status-meta" style="margin-top:8px;word-break:break-word"></div>
             <div id="photo-solver-status" class="slides-coming-soon" aria-live="polite"></div>
             <button type="button" class="submit-btn slides-generate-btn" id="photo-solver-submit" onclick="solveTestFromPhoto()">📸 Tanlangan suratlarni tahlil qilish</button>
-            <div id="photo-solver-result" class="glass-panel" style="display:none;margin-top:12px;padding:14px;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere"></div>
+            <div id="photo-solver-result" class="glass-panel" style="display:none;margin-top:12px;padding:14px;white-space:pre-wrap;line-height:1.42;overflow-wrap:anywhere;font-size:15px"></div>
         </div>
     </div>
 
@@ -15000,13 +15000,22 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
           }catch(e){return file;}
         }
         function cleanPhotoSolverAnswer(raw){
-          return String(raw||'')
+          const lines=String(raw||'')
             .replace(/\*{1,2}/g,'')
-            .replace(/^\s*[-•]+\s*/gm,'')
-            .replace(/^(\s*)(\d+)[.)]\s+/gm,'$1Savol $2: ')
-            .replace(/[ \t]+\n/g,'\n')
-            .replace(/\n{3,}/g,'\n\n')
-            .trim();
+            .replace(/\r/g,'\n')
+            .split('\n')
+            .map(line=>line.replace(/^\s*[-•]+\s*/,'').trim())
+            .filter(Boolean);
+          const compact=[];
+          for(const line of lines){
+            if(/^📷?\s*Surat\s+\d+\s*:?$/i.test(line)){
+              if(compact.length && compact[compact.length-1]===line) continue;
+              compact.push(line);
+              continue;
+            }
+            compact.push(line.replace(/^Savol\s+(\d+)\s*:/i,'$1.'));
+          }
+          return compact.join('\n').trim();
         }
         async function solveTestFromPhoto(){
           const button=document.getElementById('photo-solver-submit'),status=document.getElementById('photo-solver-status'),result=document.getElementById('photo-solver-result'),t=photoSolverLang();
