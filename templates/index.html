@@ -13301,6 +13301,27 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
 .slides-credit-estimate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid rgba(0,200,255,.2);border-radius:13px;background:rgba(0,150,220,.08)}.slides-credit-estimate>span{font-size:12px;opacity:.8}.slides-credit-estimate strong{font-size:15px;color:#42d7ff}.slides-credit-estimate small{display:block;flex-basis:100%;text-align:right;font-size:10px;opacity:.72}.slides-credit-estimate{flex-wrap:wrap}
 
 .slides-credit-buy-area{margin-top:13px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}.slides-credit-buy-title{font-size:13px;font-weight:800;margin-bottom:9px}.slides-credit-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.slides-credit-package{border:1px solid rgba(0,190,255,.25);border-radius:12px;padding:11px 10px;background:rgba(255,255,255,.055);color:inherit;text-align:left;cursor:pointer;min-width:0}.slides-credit-package:disabled{opacity:.5;cursor:wait}.slides-credit-package strong{display:block;font-size:14px}.slides-credit-package small{display:block;font-size:11px;opacity:.72;margin-top:4px}.slides-credit-package b{display:block;color:#42d7ff;font-size:13px;margin-top:6px}
+
+/* Photo Solver: tahlil tugmasi doim yorqin ko'rinsin. */
+#photo-solver-submit.slides-generate-btn{
+    opacity:1 !important;
+    filter:brightness(1.08) saturate(1.12) !important;
+    cursor:pointer !important;
+    background:linear-gradient(110deg,#00b8d9 0%,#1688e8 52%,#5267e8 100%) !important;
+    border:1px solid rgba(120,225,255,.95) !important;
+    color:#fff !important;
+    box-shadow:0 7px 22px rgba(0,170,255,.38),0 0 18px rgba(0,210,255,.28),inset 0 1px 0 rgba(255,255,255,.48) !important;
+}
+#photo-solver-submit.slides-generate-btn:active{
+    opacity:1 !important;
+    filter:brightness(1.15) !important;
+    transform:scale(.985);
+}
+#photo-solver-submit.slides-generate-btn:disabled{
+    opacity:.86 !important;
+    filter:brightness(1.02) !important;
+    cursor:wait !important;
+}
 </style>
 </head>
 <body>
@@ -13560,7 +13581,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             <div id="photo-solver-selected-list" class="referat-status-meta" style="margin-top:8px;word-break:break-word"></div>
             <div id="photo-solver-status" class="slides-coming-soon" aria-live="polite"></div>
             <button type="button" class="submit-btn slides-generate-btn" id="photo-solver-submit" onclick="solveTestFromPhoto()">📸 Tanlangan suratlarni tahlil qilish</button>
-            <div id="photo-solver-result" class="glass-panel" style="display:none;margin-top:12px;padding:16px;white-space:normal;text-align:center;line-height:1.65;overflow-wrap:anywhere;font-size:15px"></div>
+            <div id="photo-solver-result" class="glass-panel" style="display:none;margin-top:12px;padding:16px;white-space:pre-line;text-align:left;line-height:1.8;overflow-wrap:anywhere;font-size:15px"></div>
         </div>
     </div>
 
@@ -15000,9 +15021,8 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
           }catch(e){return file;}
         }
         function cleanPhotoSolverAnswer(raw){
-          // Surat sarlavhalari faqat server ichida moslashtirish uchun ishlatiladi.
-          // Foydalanuvchiga esa barcha javoblar yagona, raqamlangan va vergul bilan
-          // ajratilgan ixcham ko'rinishda chiqariladi.
+          // Surat sarlavhalarini olib tashlaymiz va barcha javoblarni
+          // yagona, uzluksiz raqamlangan alohida qatorlarda ko'rsatamiz.
           const lines=String(raw||'')
             .replace(/\r/g,'\n')
             .replace(/\*{1,2}/g,'')
@@ -15014,7 +15034,7 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
           const isPhotoHeader=line=>/^(?:📷\s*)?Surat\s+\d+\s*:?\s*$/i.test(line);
           const isAnswerStart=line=>{
             const cleaned=line
-              .replace(/^Savol\s+\d+\s*:\s*/i,'')
+              .replace(/^Savol\s+\d+(?:\s*\/\s*\d+)?\s*:\s*/i,'')
               .replace(/^\d+[.)]\s*/,'')
               .trim();
             return /^(?:[A-DА-ГЁ])\s*🟢|^🟢|^⚠️/i.test(cleaned);
@@ -15025,31 +15045,31 @@ html[data-quiz-theme] #create-promo-carousel .create-promo-slide:nth-child(5) { 
             if(isPhotoHeader(originalLine)) continue;
 
             let line=originalLine
-              .replace(/^Savol\s+\d+\s*:\s*/i,'')
+              // Gemini ba'zan savol raqamini ham javobga qo'shib yuboradi.
+              .replace(/^Savol\s+\d+(?:\s*\/\s*\d+)?\s*:\s*/i,'')
               .replace(/^\d+[.)]\s*/,'')
+              .replace(/^📷\s*/,'')
               .trim();
-
-            // Ba'zi model javoblarida kamera belgisi sarlavha bilan bir qatorda kelishi mumkin.
-            line=line.replace(/^📷\s*/,'');
             if(!line) continue;
 
             if(isAnswerStart(line)){
               if(current) answers.push(current.trim());
               current=line;
             } else if(current) {
-              // Uzun izoh yoki javobning keyingi qatori oldingi javobga biriktiriladi.
+              // Javob izohi yoki formula keyingi satrga o'tgan bo'lsa,
+              // uni ayni javobga biriktiramiz.
               current+=' '+line;
             } else {
-              // Kutilmagan, ammo mazmunli javob satrini yo'qotib qo'ymaymiz.
               current=line;
             }
           }
           if(current) answers.push(current.trim());
 
-          const normalized=answers
+          return answers
             .map(item=>item.replace(/\s+/g,' ').replace(/\s+([,.;])/g,'$1').trim())
-            .filter(Boolean);
-          return normalized.map((item,index)=>(index+1)+'. '+item).join(', ');
+            .filter(Boolean)
+            .map((item,index)=>(index+1)+'. '+item)
+            .join('\n');
         }
         async function solveTestFromPhoto(){
           const button=document.getElementById('photo-solver-submit'),status=document.getElementById('photo-solver-status'),result=document.getElementById('photo-solver-result'),t=photoSolverLang();
