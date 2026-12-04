@@ -3527,17 +3527,18 @@ def api_photo_solver_solve(
         answer_language = {"uz":"O‘zbek tilida", "ru":"Rus tilida", "en":"In English"}.get(user_lang, "O‘zbek tilida")
         max_questions = PHOTO_SOLVER_MAX_QUESTIONS * image_count
         prompt = (
-            "Siz test suratlaridagi savollarning to'g'ri javobini topadigan aniq va ixcham yordamchisiz. "
-            f"Foydalanuvchi {image_count} ta surat yubordi. Suratlarni yuborilgan tartibda ko'rib chiqing. "
-            f"Har bir suratdan ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta savol, jami ko'pi bilan {max_questions} ta savolga javob bering. "
-            "Natijani har bir surat uchun alohida sarlavha bilan guruhlang: Surat 1, Surat 2 va hokazo. "
-            "Har bir javobni aynan quyidagi shaklda yozing: Savol 1: B 🟢 — y − 5. "
-            "Savol raqami 'Savol 1:' shaklida bo'lsin; '1)' yoki '1.' ko'rinishidan foydalanmang. "
-            "To'g'ri variant harfidan keyin 🟢 yashil doira qo'ying, so'ng qisqa javob mazmunini yozing. "
-            "Javob mazmuni tushunarli bo'lsin, lekin faqat kerakli natija: izoh, yechim bosqichlari, savol matnini ko'chirish, "
-            "kirish yoki yakuniy jumlalar kerak emas. Variantlar bo'lmasa, 'Savol 1: 🟢 — qisqa javob' shaklida yozing. "
-            "Agar javobni suratdan aniqlab bo'lmasa, shu savol uchun 'Aniq ko'rinmayapti' deb yozing va taxmin qilmang. "
-            f"Javob tilini {answer_language} qiling. Oddiy matn qaytaring; Markdown (** yoki ##) ishlatmang."
+            "Siz test suratlarini diqqat bilan o'qib, to'g'ri javoblarni topadigan mutaxassissiz. "
+            f"Foydalanuvchi {image_count} ta surat yubordi. BARCHA suratlarni yuborilgan tartibda tekshiring; "
+            f"har bir suratdan ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta savol, jami ko'pi bilan {max_questions} ta savolga javob bering. "
+            "Suratlardagi savollarni tashlab ketmang. Javoblarni barcha suratlar bo'ylab uzluksiz 1 dan boshlab raqamlang; "
+            "bir savolni takrorlamang. Natijani ixcham ro'yxat qiling. Har bir surat uchun faqat bitta sarlavha yozing: 📷 Surat 1. "
+            "Har bir javobni alohida bitta qatorda yozing, javoblar orasida bo'sh qator qoldirmang. "
+            "Format: 1. B 🟢 — y − 5. Keyingi javob: 2. C 🟢 — n₁ · n₂ · ... · nₖ. "
+            "Raqamdan oldin 'Savol' so'zini yozmang. To'g'ri variant harfidan keyin 🟢 belgini qo'ying; tire ortidan faqat qisqa javob mazmunini yozing. "
+            "Uzun izoh, yechim bosqichlari, savol matnini ko'chirish, takroriy sarlavha, kirish yoki yakuniy jumla kerak emas. "
+            "Variantlar bo'lmasa: 3. 🟢 — qisqa javob. Savol yoki javob o'qilmasa, taxmin qilmang: 4. ⚠️ — Aniqlab bo'lmadi. "
+            "Suratda savol bo'lmasa, javob to'qimang. "
+            f"Javob tilini {answer_language} qiling. Oddiy matn qaytaring; Markdown, jadval va ortiqcha bo'sh qator ishlatmang."
         )
         contents = []
         for index, (raw, mime) in enumerate(image_parts, 1):
@@ -3571,6 +3572,9 @@ def api_photo_solver_solve(
                 break
         if not answer:
             raise RuntimeError(_safe_ai_error_text(last_error or "Gemini javob bermadi"))
+        # Gemini ba'zan javoblar orasiga ortiqcha bo'sh qator qo'shadi.
+        answer = re.sub(r"[ \t]+", " ", answer)
+        answer = re.sub(r"\n[ \t]*\n+", "\n", answer).strip()
         logging.info("Suratdan test yechish yakunlandi | foydalanuvchi=%s | ish=%s | suratlar=%s | javob_belgisi=%s | tarif=%s", user_id, job_id, image_count, len(answer), "premium" if paid else "bepul")
         return {"status":"ok", "answer":answer, "images_processed":image_count, "usage":_photo_solver_usage(user_id)}
     except HTTPException:
