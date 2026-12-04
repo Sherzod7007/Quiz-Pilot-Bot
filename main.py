@@ -3525,57 +3525,119 @@ def api_photo_solver_solve(
             raise HTTPException(status_code=503, detail="AI xizmati band. Birozdan so‘ng qayta urinib ko‘ring.")
         user_lang = get_user_lang(user_id)
         answer_language = {"uz":"O‘zbek tilida", "ru":"Rus tilida", "en":"In English"}.get(user_lang, "O‘zbek tilida")
-        max_questions = PHOTO_SOLVER_MAX_QUESTIONS * image_count
-        prompt = (
-            "Siz test suratlarini diqqat bilan o'qib, to'g'ri javoblarni topadigan mutaxassissiz. "
-            f"Foydalanuvchi {image_count} ta surat yubordi. BARCHA suratlarni yuborilgan tartibda tekshiring; "
-            f"har bir suratdan ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta savol, jami ko'pi bilan {max_questions} ta savolga javob bering. "
-            "Suratlardagi savollarni tashlab ketmang. Javoblarni barcha suratlar bo'ylab uzluksiz 1 dan boshlab raqamlang; "
-            "bir savolni takrorlamang. Natijani ixcham ro'yxat qiling. Har bir surat uchun faqat bitta sarlavha yozing: 📷 Surat 1. "
-            "Har bir javobni alohida bitta qatorda yozing, javoblar orasida bo'sh qator qoldirmang. "
-            "Format: 1. B 🟢 — y − 5. Keyingi javob: 2. C 🟢 — n₁ · n₂ · ... · nₖ. "
-            "Raqamdan oldin 'Savol' so'zini yozmang. To'g'ri variant harfidan keyin 🟢 belgini qo'ying; tire ortidan faqat qisqa javob mazmunini yozing. "
-            "Uzun izoh, yechim bosqichlari, savol matnini ko'chirish, takroriy sarlavha, kirish yoki yakuniy jumla kerak emas. "
-            "Variantlar bo'lmasa: 3. 🟢 — qisqa javob. Savol yoki javob o'qilmasa, taxmin qilmang: 4. ⚠️ — Aniqlab bo'lmadi. "
-            "Suratda savol bo'lmasa, javob to'qimang. "
-            f"Javob tilini {answer_language} qiling. Oddiy matn qaytaring; Markdown, jadval va ortiqcha bo'sh qator ishlatmang."
-        )
-        contents = []
-        for index, (raw, mime) in enumerate(image_parts, 1):
-            contents.append(f"Surat {index}:")
-            contents.append(genai_types.Part.from_bytes(data=raw, mime_type=mime))
-        contents.append(prompt)
+
+        # Katta to'plamni kichik guruhlarga ajratish surat-javob mosligini yaxshilaydi.
+        photo_batch_size = max(1, min(10, _env_positive_int("PHOTO_SOLVER_BATCH_SIZE", 5)))
+        photo_batch_size = min(photo_batch_size, image_count)
         start = _next_generation_key_start(len(GOOGLE_API_KEYS))
-        last_error = None
-        answer = None
         models = list(dict.fromkeys((GEMINI_MODEL, GEMINI_FALLBACK_MODEL)))
-        for model_name in models:
-            for offset in range(min(len(GOOGLE_API_KEYS), 4)):
-                key_index = (start + offset) % len(GOOGLE_API_KEYS)
-                try:
-                    client = genai.Client(api_key=GOOGLE_API_KEYS[key_index], http_options=genai_types.HttpOptions(timeout=min(AI_REQUEST_TIMEOUT, 120)*1000))
-                    response = client.models.generate_content(
-                        model=model_name,
-                        contents=contents,
-                        config=genai_types.GenerateContentConfig(temperature=0.1, max_output_tokens=min(8000, 500 + 250 * image_count)),
-                    )
-                    answer = (response.text or "").strip()
-                    if answer:
-                        break
-                except Exception as exc:
-                    last_error = exc
-                    status_code = _ai_http_status_code(exc)
-                    logging.warning("Suratdan test yechish Gemini so'rovi bajarilmadi | ish=%s | suratlar=%s | model=%s | kalit_tartib=%s | http=%s | sabab=%s", job_id, image_count, model_name, key_index+1, status_code, _safe_ai_error_text(exc))
-                    if status_code not in (429, 500, 502, 503, 504):
-                        break
-            if answer:
-                break
-        if not answer:
-            raise RuntimeError(_safe_ai_error_text(last_error or "Gemini javob bermadi"))
-        # Gemini ba'zan javoblar orasiga ortiqcha bo'sh qator qo'shadi.
+        answer_sections = []
+        missing_photo_sections = []
+
+        for batch_start in range(0, image_count, photo_batch_size):
+            batch = image_parts[batch_start:batch_start + photo_batch_size]
+            first_photo_number = batch_start + 1
+            expected_photo_numbers = list(range(first_photo_number, first_photo_number + len(batch)))
+
+            prompt = (
+                "Siz test rasmlarini sinchiklab o'qiydigan mutaxassissiz. "
+                f"Bu so'rovda {len(batch)} ta rasm bor; ular umumiy to'plamdagi "
+                f"{expected_photo_numbers[0]}–{expected_photo_numbers[-1]}-rasmlardir. "
+                "ENG MUHIM: har bir rasmni alohida tahlil qiling. Bir rasmdagi savol yoki javobni "
+                "boshqa rasmga ko'chirmang. Rasmlar orasida savollar raqamini davom ettirmang va "
+                "global raqamlash qilmang. "
+                "Har bir rasm uchun aynan bitta sarlavha yozing: 📷 Surat N (N — umumiy tartib raqami). "
+                f"Sarlavhadan keyin faqat shu rasmda ko'ringan savollarning javoblarini yozing (ko'pi bilan {PHOTO_SOLVER_MAX_QUESTIONS} ta). "
+                "Bitta rasmda bir nechta savol bo'lsa, javoblarni alohida qatorlarda yozing, lekin 1), 2) kabi yangi raqam qo'shmang. "
+                "Format: B 🟢 — y − 5 yoki C 🟢 — n₁ · n₂ · ... · nₖ. "
+                "Variant harfi bo'lmasa: 🟢 — qisqa javob. O'qilmagan savol uchun: ⚠️ — Aniqlab bo'lmadi. "
+                "Rasmda savol bo'lmasa, sarlavha ostida ⚠️ — Savol topilmadi deb yozing. "
+                "Har bir yuborilgan rasm uchun sarlavha bo'lishi shart. "
+                "Uzun izoh, yechim bosqichlari, savol matnini ko'chirish, kirish va yakuniy gaplar kerak emas. "
+                f"Javob tilini {answer_language} qiling. Oddiy matn qaytaring; Markdown va jadval ishlatmang. "
+                "Sarlavha va javoblar orasida ortiqcha bo'sh qator qoldirmang."
+            )
+
+            contents = []
+            for local_index, (raw, mime) in enumerate(batch):
+                global_photo_number = first_photo_number + local_index
+                contents.append(f"Quyidagi rasm — umumiy to'plamdagi {global_photo_number}-rasm:")
+                contents.append(genai_types.Part.from_bytes(data=raw, mime_type=mime))
+            contents.append(prompt)
+
+            batch_answer = None
+            last_error = None
+            batch_key_start = (start + batch_start) % len(GOOGLE_API_KEYS)
+            for model_name in models:
+                for offset in range(min(len(GOOGLE_API_KEYS), 4)):
+                    key_index = (batch_key_start + offset) % len(GOOGLE_API_KEYS)
+                    try:
+                        client = genai.Client(
+                            api_key=GOOGLE_API_KEYS[key_index],
+                            http_options=genai_types.HttpOptions(timeout=min(AI_REQUEST_TIMEOUT, 120) * 1000),
+                        )
+                        response = client.models.generate_content(
+                            model=model_name,
+                            contents=contents,
+                            config=genai_types.GenerateContentConfig(
+                                temperature=0.1,
+                                max_output_tokens=min(8000, 500 + 350 * len(batch)),
+                            ),
+                        )
+                        batch_answer = (response.text or "").strip()
+                        if batch_answer:
+                            break
+                    except Exception as exc:
+                        last_error = exc
+                        status_code = _ai_http_status_code(exc)
+                        logging.warning(
+                            "Suratdan test yechish Gemini so'rovi bajarilmadi | ish=%s | suratlar=%s-%s | model=%s | kalit_tartib=%s | http=%s | sabab=%s",
+                            job_id, expected_photo_numbers[0], expected_photo_numbers[-1],
+                            model_name, key_index + 1, status_code, _safe_ai_error_text(exc),
+                        )
+                        if status_code not in (429, 500, 502, 503, 504):
+                            break
+                if batch_answer:
+                    break
+            if not batch_answer:
+                raise RuntimeError(_safe_ai_error_text(last_error or "Gemini javob bermadi"))
+
+            # Sarlavhalar bo'yicha ajratish: yo'qolgan rasmga boshqa rasm javobini
+            # biriktirmaymiz, balki foydalanuvchiga aniqlanmaganini ochiq ko'rsatamiz.
+            header_re = re.compile(r"(?im)^\s*(?:📷\s*)?Surat\s+(\d+)\s*:?\s*(.*)$")
+            matches = list(header_re.finditer(batch_answer))
+            parsed_sections = {}
+            for match_index, match in enumerate(matches):
+                photo_number = int(match.group(1))
+                section_end = matches[match_index + 1].start() if match_index + 1 < len(matches) else len(batch_answer)
+                inline_body = (match.group(2) or "").strip()
+                following_body = batch_answer[match.end():section_end].strip()
+                section_text = "\n".join(part for part in (inline_body, following_body) if part)
+                if photo_number in expected_photo_numbers:
+                    parsed_sections.setdefault(photo_number, []).append(section_text)
+
+            for photo_number in expected_photo_numbers:
+                pieces = [part for part in parsed_sections.get(photo_number, []) if part]
+                if pieces:
+                    section_body = "\n".join(pieces)
+                else:
+                    section_body = "⚠️ — Javobni ushbu suratga ishonchli bog'lab bo'lmadi."
+                    missing_photo_sections.append(photo_number)
+                answer_sections.append(f"📷 Surat {photo_number}\n{section_body}")
+
+        answer = "\n".join(answer_sections).strip()
         answer = re.sub(r"[ \t]+", " ", answer)
-        answer = re.sub(r"\n[ \t]*\n+", "\n", answer).strip()
-        logging.info("Suratdan test yechish yakunlandi | foydalanuvchi=%s | ish=%s | suratlar=%s | javob_belgisi=%s | tarif=%s", user_id, job_id, image_count, len(answer), "premium" if paid else "bepul")
+        answer = re.sub(r"\n[ \t]*\n+", "\n", answer)
+        if missing_photo_sections:
+            logging.warning(
+                "Suratdan test javobida ayrim suratlar uchun alohida bo'lim topilmadi | ish=%s | suratlar=%s",
+                job_id, ",".join(map(str, missing_photo_sections)),
+            )
+        logging.info(
+            "Suratdan test yechish yakunlandi | foydalanuvchi=%s | ish=%s | suratlar=%s | guruh_hajmi=%s | guruhlar=%s | javob_belgisi=%s | tarif=%s",
+            user_id, job_id, image_count, photo_batch_size,
+            math.ceil(image_count / photo_batch_size), len(answer), "premium" if paid else "bepul",
+        )
         return {"status":"ok", "answer":answer, "images_processed":image_count, "usage":_photo_solver_usage(user_id)}
     except HTTPException:
         if reserved:
