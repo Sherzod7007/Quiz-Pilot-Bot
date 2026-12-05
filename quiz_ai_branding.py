@@ -8,6 +8,7 @@ or add_qr_to_pptx() without duplicating QR logic.
 import io
 import logging
 import os
+import re
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -31,11 +32,12 @@ def get_branding_config(feature=None):
         if feature_key in os.environ:
             enabled = enabled and _env_bool(feature_key, True)
 
-    position = os.getenv("QUIZ_AI_QR_POSITION", "bottom_right").strip().lower()
+    position = os.getenv("QUIZ_AI_QR_POSITION", "bottom_left").strip().lower()
     if position not in _VALID_POSITIONS:
-        logger.warning("QUIZ_AI_QR_POSITION noto'g'ri; bottom_right ishlatiladi.")
-        position = "bottom_right"
+        logger.warning("QUIZ_AI_QR_POSITION noto'g'ri; bottom_left ishlatiladi.")
+        position = "bottom_left"
 
+    # QR kodning asl o'lchami saqlanadi; barcha formatlar aynan shu qiymatdan foydalanadi.
     try:
         size = max(36, min(180, int(os.getenv("QUIZ_AI_QR_SIZE", "84"))))
     except (TypeError, ValueError):
@@ -47,6 +49,11 @@ def get_branding_config(feature=None):
         logger.warning("QUIZ_AI_QR_COLOR noto'g'ri; standart rang ishlatiladi.")
         color = "#2589D8"
 
+    is_referat = str(feature or "").strip().upper() == "REFERAT"
+    logger.info(
+        "Quiz AI QR sozlamasi | modul=%s | yoqilgan=%s | pozitsiya=%s | o'lcham=%s pt",
+        str(feature or "UMUMIY").upper(), enabled, position, size,
+    )
     return {
         "enabled": enabled,
         "url": os.getenv("QUIZ_AI_QR_URL", "https://t.me/Quiz_AI_Test_Bot").strip(),
@@ -55,6 +62,8 @@ def get_branding_config(feature=None):
         "color": color,
         "logo_enabled": _env_bool("QUIZ_AI_QR_LOGO_ENABLED", False),
         "logo_path": os.getenv("QUIZ_AI_LOGO_PATH", str(Path(__file__).with_name("quiz_ai_logo.jpg"))).strip(),
+        # QR ostida hech qanday yozuv chiqarilmaydi.
+        "caption": "",
     }
 
 
@@ -117,18 +126,17 @@ def _make_qr_png(config):
         return None
 
 
-def _position_xy(position, page_width, page_height, size, margin=22):
-    """Calculate the position of the same square QR image for fixed-page formats."""
+def _position_xy(position, page_width, page_height, size, margin=22, caption_height=14):
     if position == "top_left":
-        return margin, page_height - margin - size
+        return margin, page_height - margin - size - caption_height
     if position == "top_right":
-        return page_width - margin - size, page_height - margin - size
+        return page_width - margin - size, page_height - margin - size - caption_height
     if position == "bottom_left":
-        return margin, margin
+        return margin, margin + caption_height
     if position == "center":
         return (page_width - size) / 2, (page_height - size) / 2
     # document_end is treated as bottom-right for fixed-page formats.
-    return page_width - margin - size, margin
+    return page_width - margin - size, margin + caption_height
 
 
 def add_qr_to_pptx(presentation, feature="SLIDES"):
@@ -157,13 +165,77 @@ def add_qr_to_pptx(presentation, feature="SLIDES"):
     else:
         left, top = slide_w - margin - size, slide_h - margin - size
 
-    # PDF, Word va PPTX uchun bir xil kvadrat QR PNG ishlatiladi.
+    # Oq fonli QR rasm; mavjud slayd dizaynining ustiga minimal joy egallaydi.
     slide.shapes.add_picture(io.BytesIO(png), left, top, width=size, height=size)
     return True
 
 
+def _find_safe_pdf_position(page, preferred, page_width, page_height, size, margin=18):
+    """Find a free corner on a PDF page; return None when all corners are occupied."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    occupied = []
+
+    def visitor(text, cm, tm, font_dict, font_size):
+        if not text or not text.strip():
+            return
+        try:
+            # pypdf visitor_text gives text coordinates in tm, while cm
+            # carries the text object's position on the actual PDF page.
+            # Combine both affine matrices to get page-space coordinates.
+            cm = cm or [1, 0, 0, 1, 0, 0]
+            x = float(cm[0]) * float(tm[4]) + float(cm[2]) * float(tm[5]) + float(cm[4])
+            y = float(cm[1]) * float(tm[4]) + float(cm[3]) * float(tm[5]) + float(cm[5])
+            font_size = max(5.0, float(font_size or 10))
+            font_name = (font_dict or {}).get("/BaseFont", "Helvetica")
+            try:
+                width = stringWidth(text, "Helvetica", font_size)
+            except Exception:
+                width = max(font_size * 0.45, len(text) * font_size * 0.45)
+            occupied.append((x - 2, y - font_size * 0.45,
+                             x + max(width, 2) + 2, y + font_size * 1.25))
+        except Exception:
+            # Noma'lum matn koordinatasi bo'lsa, xavfsiz tomonga og'amiz:
+            # keyingi tekshiruv barcha burchaklarni band deb hisoblaydi.
+            occupied.append((0, 0, page_width, page_height))
+
+    try:
+        page.extract_text(visitor_text=visitor)
+    except Exception:
+        return None
+
+    # Railway Variables'dagi joylashuvga qat'iy amal qilamiz.
+    # QR boshqa burchakka avtomatik ko'chirilmaydi.
+    corner_order = [preferred]
+    unique_positions = []
+    for position in corner_order:
+        if position in ("center", "document_end"):
+            continue
+        if position not in unique_positions:
+            unique_positions.append(position)
+
+    for position in unique_positions:
+        if position == "top_left":
+            x, y = margin, page_height - margin - size
+        elif position == "top_right":
+            x, y = page_width - margin - size, page_height - margin - size
+        elif position == "bottom_left":
+            x, y = margin, margin
+        else:
+            x, y = page_width - margin - size, margin
+
+        candidate = (x, y, x + size, y + size)
+        if candidate[0] < 0 or candidate[1] < 0 or candidate[2] > page_width or candidate[3] > page_height:
+            continue
+        if not any(not (candidate[2] < bx1 or candidate[0] > bx2 or
+                        candidate[3] < by1 or candidate[1] > by2)
+                   for bx1, by1, bx2, by2 in occupied):
+            return x, y
+    return None
+
+
 def add_qr_to_pdf_bytes(pdf_bytes, feature="SLIDES"):
-    """Overlay the QR on the final PDF page while preserving existing pages/content."""
+    """Add QR to an existing page without creating an extra QR-only page."""
     config = get_branding_config(feature)
     png = _make_qr_png(config)
     if not png:
@@ -173,60 +245,141 @@ def add_qr_to_pdf_bytes(pdf_bytes, feature="SLIDES"):
     from reportlab.pdfgen import canvas
     from reportlab.lib.utils import ImageReader
 
-    source = io.BytesIO(pdf_bytes)
-    reader = PdfReader(source)
+    reader = PdfReader(io.BytesIO(pdf_bytes))
     if not reader.pages:
         return pdf_bytes
 
-    page = reader.pages[-1]
-    box = page.mediabox
-    page_width = float(box.width)
-    page_height = float(box.height)
+    is_summary = str(feature).strip().upper() == "SUMMARY"
+    target_index = len(reader.pages) - 1
+    if is_summary:
+        while target_index > 0:
+            page_text = reader.pages[target_index].extract_text() or ""
+            without_brand = re.sub(r"quiz\s*ai", "", page_text, flags=re.IGNORECASE)
+            normalized = re.sub(r"[^a-z0-9]+", "", without_brand.lower())
+            if not normalized:
+                target_index -= 1
+                continue
+            break
+
+    page = reader.pages[target_index]
+    page_width = float(page.mediabox.width)
+    page_height = float(page.mediabox.height)
     size = float(config["size"])
-    x, y = _position_xy(config["position"], page_width, page_height, size)
+    preferred = config["position"]
+
+    # Birinchi navbatda belgilangan o'lchamdagi QR uchun barcha burchaklarni tekshiramiz.
+    safe_xy = _find_safe_pdf_position(page, preferred, page_width, page_height, size)
+
+    # Sahifada joy tor bo'lsa, QR kodni bosqichma-bosqich kichraytirib ko'ramiz.
+    # Hech qachon faqat QR uchun yangi bo'sh sahifa qo'shilmaydi.
+    actual_size = size
+    if safe_xy is None:
+        for smaller_size in (72.0, 60.0, 48.0, 36.0):
+            if smaller_size >= size:
+                continue
+            safe_xy = _find_safe_pdf_position(
+                page, preferred, page_width, page_height, smaller_size
+            )
+            if safe_xy is not None:
+                actual_size = smaller_size
+                logger.info(
+                    "QR joyi kichraytirildi | modul=%s | asl_o'lcham=%s pt | yangi_o'lcham=%s pt",
+                    str(feature).upper(), size, actual_size,
+                )
+                break
+
+    if safe_xy is None and str(feature).strip().upper() in {"REFERAT", "SUMMARY"}:
+        # Akademik PDF generatorlari oxirgi sahifaning pastki 4 sm qismini QR uchun
+        # oldindan bo'sh qoldiradi. pypdf matn koordinatalari ba'zi shriftlarda
+        # noto'g'ri baholanishi mumkin; shu holatda Railway joylashuviga amal qilamiz.
+        actual_size = min(size, 84.0)
+        if preferred == "bottom_left":
+            safe_xy = (18.0, 18.0)
+        elif preferred == "bottom_right":
+            safe_xy = (page_width - 18.0 - actual_size, 18.0)
+        elif preferred == "top_left":
+            safe_xy = (18.0, page_height - 18.0 - actual_size)
+        elif preferred == "top_right":
+            safe_xy = (page_width - 18.0 - actual_size, page_height - 18.0 - actual_size)
+        if safe_xy:
+            logger.info("QR ajratilgan pastki zona ichiga joylashtirildi | modul=%s | sahifa=%s",
+                        str(feature).upper(), target_index + 1)
+
+    if safe_xy is None:
+        logger.warning(
+            "QR joylashtirilmadi: tanlangan joy band yoki aniqlanmadi | modul=%s | sahifa=%s",
+            str(feature).upper(), target_index + 1,
+        )
+        return pdf_bytes
+
+    x, y = safe_xy
+
     overlay_buffer = io.BytesIO()
     layer = canvas.Canvas(overlay_buffer, pagesize=(page_width, page_height))
-    layer.saveState()
-    # PDF ham PPTX va Word kabi faqat umumiy QR PNG tasvirini joylaydi.
-    layer.drawImage(
-        ImageReader(io.BytesIO(png)),
-        x, y, width=size, height=size,
-        preserveAspectRatio=True, mask="auto"
-    )
-    layer.restoreState()
+    # Word, PDF va PPTX'da bir xil PNG ishlatiladi; qo'shimcha oq ramka
+    # chizilmaydi. PNG ichidagi standart QR quiet-zone saqlanadi.
+    layer.drawImage(ImageReader(io.BytesIO(png)), x, y,
+                    width=actual_size, height=actual_size,
+                    preserveAspectRatio=True, mask="auto")
     layer.save()
     overlay_buffer.seek(0)
     overlay_page = PdfReader(overlay_buffer).pages[0]
-    page.merge_page(overlay_page)
 
     writer = PdfWriter()
-    for item in reader.pages:
+    for index, item in enumerate(reader.pages):
+        if is_summary and index > target_index:
+            continue
         writer.add_page(item)
+    writer.pages[target_index].merge_page(overlay_page)
+
     output = io.BytesIO()
     writer.write(output)
     return output.getvalue()
 
 
-def add_qr_to_docx(document, feature="TEACHER"):
-    """Append a centered/positioned QR block to a generated Word document."""
+def add_qr_to_docx(document, feature="TEACHER", page_break=False):
+    """Append a centered/positioned QR block to a generated Word document.
+
+    page_break=True places the QR branding on a dedicated final page. Existing
+    callers retain their previous behavior because the default is False.
+    """
     config = get_branding_config(feature)
     png = _make_qr_png(config)
     if not png:
         return False
 
     from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.shared import Inches
+    from docx.shared import Inches, Pt
 
+    feature_name = str(feature).strip().upper()
+    is_summary = feature_name == "SUMMARY"
+    is_referat = feature_name == "REFERAT"
     position = config["position"]
     alignment = WD_ALIGN_PARAGRAPH.CENTER
-    if position in ("top_left", "bottom_left"):
+    if is_summary:
+        # Konspekt QR kodi yangi sahifa ochmasdan, oxirgi matndan keyin chapda turadi.
+        # Sarlavha va alohida "Quiz AI" yozuvi qo'shilmaydi.
+        alignment = WD_ALIGN_PARAGRAPH.LEFT
+        page_break = False
+    elif is_referat:
+        # Referat QR'i yangi sahifaga o'tmaydi; chap/o'ng joylashuv Railway'dan olinadi.
+        page_break = False
+        if position in ("top_left", "bottom_left"):
+            alignment = WD_ALIGN_PARAGRAPH.LEFT
+        elif position in ("top_right", "bottom_right"):
+            alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    elif position in ("top_left", "bottom_left"):
         alignment = WD_ALIGN_PARAGRAPH.LEFT
     elif position in ("top_right", "bottom_right"):
         alignment = WD_ALIGN_PARAGRAPH.RIGHT
 
+    if page_break:
+        document.add_page_break()
     paragraph = document.add_paragraph()
-    paragraph.alignment = alignment
+    paragraph.alignment = alignment if not page_break else WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_before = Pt(0)
+    paragraph.paragraph_format.space_after = Pt(0)
+    paragraph.paragraph_format.keep_together = True
     run = paragraph.add_run()
-    # Word ham PDF va PPTX kabi aynan shu QR PNG'ni ishlatadi; alohida yozuv yo'q.
     run.add_picture(io.BytesIO(png), width=Inches(config["size"] / 72.0))
     return True
