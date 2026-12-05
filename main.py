@@ -256,15 +256,15 @@ logging.info(
 # paid key, or later to multiple independent projects/keys.
 #
 # Recommended Railway variables for production can be tuned without code changes:
-#   GEMINI_MODEL=gemini-3.6-flash
-#   GEMINI_FALLBACK_MODEL=gemini-2.5-flash
+#   GEMINI_MODEL=gemini-3.5-flash-lite
+#   GEMINI_FALLBACK_MODEL=gemini-3.6-flash
 #   AI_MAX_CONCURRENT=10
 #   AI_MAX_QUEUE=500
 #   AI_RETRY_PER_KEY=2
 #   AI_REQUEST_TIMEOUT=600
 #   AI_TOTAL_TIMEOUT=1800
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash").strip() or "gemini-3.6-flash"
-GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.6-flash").strip() or "gemini-3.6-flash"
 AI_MAX_CONCURRENT = max(1, int(os.getenv("AI_MAX_CONCURRENT", "10")))
 AI_MAX_QUEUE = max(AI_MAX_CONCURRENT, int(os.getenv("AI_MAX_QUEUE", "500")))
 AI_REQUEST_TIMEOUT = max(60, int(os.getenv("AI_REQUEST_TIMEOUT", "600")))
@@ -418,6 +418,30 @@ SLIDE_TARIFF_CREDITS = {
     "monthly": _env_positive_int("SLIDE_TARIFF_CREDITS_MONTHLY", 0, minimum=0),
     "teachers": _env_positive_int("SLIDE_TARIFF_CREDITS_TEACHERS", 0, minimum=0),
 }
+# Referat limitlari — barcha qiymatlar Railway Variables orqali boshqariladi.
+REFERAT_ENABLED = os.getenv("REFERAT_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
+try:
+    _referat_free_raw = int(os.getenv("FREE_REFERAT_LIMIT", "1").strip())
+    REFERAT_FREE_LIMIT = _referat_free_raw if (_referat_free_raw == -1 or _referat_free_raw >= 1) else 1
+except (TypeError, ValueError):
+    REFERAT_FREE_LIMIT = 1
+REFERAT_FREE_PERIOD_DAYS = _env_positive_int("FREE_REFERAT_PERIOD_DAYS", 30)
+REFERAT_TARIFF_LIMITS = {
+    "daily": _env_positive_int("DAILY_REFERAT_LIMIT", 1, minimum=0),
+    "weekly": _env_positive_int("WEEKLY_REFERAT_LIMIT", 2, minimum=0),
+    "monthly": _env_positive_int("MONTHLY_REFERAT_LIMIT", 5, minimum=0),
+    "teachers": _env_positive_int("TEACHER_REFERAT_LIMIT", 7, minimum=0),
+}
+REFERAT_MAX_FILE_MB = max(1, min(30, int(os.getenv("REFERAT_MAX_FILE_MB", "10"))))
+REFERAT_MAX_PDF_PAGES = max(1, min(500, int(os.getenv("REFERAT_MAX_PDF_PAGES", "150"))))
+REFERAT_MAX_SOURCE_CHARS = max(1000, min(200000, int(os.getenv("REFERAT_MAX_SOURCE_CHARS", "80000"))))
+REFERAT_MAX_TOPIC_CHARS = max(20, min(5000, int(os.getenv("REFERAT_MAX_TOPIC_CHARS", "1000"))))
+# Barcha AI xizmatlari yagona asosiy/zaxira model siyosatidan foydalanadi.
+# Eski REFERAT_AI_MODEL va SLIDE_AI_MODEL qiymatlari model tanlashda ishlatilmaydi.
+REFERAT_AI_MODEL = GEMINI_MODEL
+REFERAT_MAX_OUTPUT_TOKENS = max(2048, min(32000, int(os.getenv("REFERAT_MAX_OUTPUT_TOKENS", "16000"))))
+logging.info("Referat sozlamalari Railway'dan yuklandi | faol=%s | bepul=%s/%s kun | tariflar=%s | fayl_limit=%s MB | AI_model=%s", REFERAT_ENABLED, REFERAT_FREE_LIMIT, REFERAT_FREE_PERIOD_DAYS, REFERAT_TARIFF_LIMITS, REFERAT_MAX_FILE_MB, REFERAT_AI_MODEL)
+
 logging.info("Taqdimot tarif kreditlari Railway'dan yuklandi | kunlik=%s | haftalik=%s | oylik=%s | o'qituvchilar=%s",
              SLIDE_TARIFF_CREDITS["daily"], SLIDE_TARIFF_CREDITS["weekly"],
              SLIDE_TARIFF_CREDITS["monthly"], SLIDE_TARIFF_CREDITS["teachers"])
@@ -492,10 +516,23 @@ def localized_tariff_name(plan_key: str, lang: str) -> str:
 MESSAGES = {
     "uz": {
         "welcome": (
-            "👋 *Salom, {name}!*\n\n"
-            "🎓 *Quiz AI* — ✨Sun’iy intellekt yordamida ta’lim materiallarini tez va oson tayyorlang!\n\n"
-            "🔴 *Ilovadan foydalanish Videoqo‘llanmalari rasmiy guruhimizda!*\n\n"
-            "👉 *👥 Videoqo‘llanmalar:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "👋 *Salom, {name}!*\n"
+            "🎓 *Quiz AI* — Sunʼiy intellekt yordamida test va slaydlar yaratuvchi ilova.\n\n"
+            "✨ *Ilova imkoniyatlari:*\n"
+            "🤖 SI yordamida matn, PDF yoki DOCX dan test va slaydlar yaratish.\n"
+            "📚 Testlarni Kutubxona bo'limida saqlash va ishlash.\n"
+            "🌐 Ommaviy testlardan foydalanish.\n"
+            "🗂 Flash Kartochkalar orqali takrorlash.\n"
+            "👥 Guruhlarga qo'shilish va guruh testlarida qatnashish.\n"
+            "👨‍🏫 O'qituvchilar uchun Professional vositalar.\n"
+            "📊 Natijalarni qulay ko'rish va tahlil qilish.\n"
+            "🔊 Ovoz va vibratsiya sozlamalari.\n"
+            "🌍 O'zbek, Русский va English tillari.\n"
+            "🆓 *Bepul (har 30 kunda):* AI test — {quiz_limit}, ommaviy test — {public_limit}, Flash Kartochka — {flashcard_limit}, Referat — {referat_limit}.\n"
+            "👑 *Premium:* limitlarsiz foydalanish imkoniyati.\n\n"
+            "📌 *Eslatma:* Premium bo'limida «Tariflarni faollashtirish» tugmasi bosilganda yangi oyna ochiladi. Shu oynadagi «Chekni yuborish» tugmasini bosing — bu sizni botga qaytaradi. Soʻng toʻlov chekini rasm yoki skrinshot shaklida yuboring.\n\n"
+            "💬 *Bizning rasmiy guruhimiz:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "🔴 *Ilovada test, slaydlar yaratish va Premium olish usullari guruhimizga video shaklida joylashtirilgan, tanishib chiqing.*\n\n"
         ),
         "open_app": "Ilovani ochish 📱",
         "payment_prompt": (
@@ -529,10 +566,23 @@ MESSAGES = {
     },
     "ru": {
         "welcome": (
-            "👋 *Привет, {name}!*\n\n"
-            "🎓 *Quiz AI* — ✨Быстро и легко создавайте образовательные материалы с помощью искусственного интеллекта!\n\n"
-            "🔴 *Видеоуроки по использованию приложения в нашей Официальной группе!*\n\n"
-            "👉 *👥 Видеоприложения:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "👋 *Привет, {name}!*\n"
+            "🎓 *Quiz AI* — Приложение, которое создает тесты и слайды с использованием искусственного интеллекта.\n\n"
+            "✨ *Возможности приложения:*\n"
+            "🤖 Создавайте тесты и слайды из текста, PDF или DOCX с помощью ИИ.\n"
+            "📚 Сохранение и прохождение тестов в разделе «Библиотека».\n"
+            "🌐 Публичные тесты.\n"
+            "🗂 Флеш-карточки для повторения материала.\n"
+            "👥 Вступление в группы и участие в групповых тестах.\n"
+            "👨‍🏫 Профессиональные инструменты для учителей.\n"
+            "📊 Удобный просмотр и анализ результатов.\n"
+            "🔊 Настройки звука и вибрации.\n"
+            "🌍 Узбекский, русский и английский языки.\n"
+            "🆓 *Бесплатно (каждые 30 дней):* AI-тесты — {quiz_limit}, публичные тесты — {public_limit}, флеш-карточки — {flashcard_limit}, рефераты — {referat_limit}.\n"
+            "👑 *Premium:* использование без лимитов.\n\n"
+            "📌 *Примечание:* В разделе Премиум при нажатии на кнопку «Активировать тарифы» откроется новое окно. Нажмите в этом окне кнопку «Отправить чек» — это вернёт вас в бот. Затем отправьте чек об оплате в виде фото или скриншота.\n\n"
+            "💬 *Наша официальная группа:* [Quiz AI Официальный Чат](https://t.me/Quiz_AI_Chat)\n\n"
+            "🔴 *Способы создания тестов, слайдов и получения Премиума в приложении опубликованы в нашей группе в виде видео, пожалуйста, ознакомьтесь.*\n\n"
         ),
         "open_app": "Открыть приложение 📱",
         "payment_prompt": (
@@ -565,10 +615,23 @@ MESSAGES = {
     },
     "en": {
         "welcome": (
-            "👋 *Hello, {name}!*\n\n"
-            "🎓 *Quiz AI* — ✨Create educational materials quickly and easily with artificial intelligence!\n\n"
-            "🔴 *Using the application video applications in our official group!*\n\n"
-            "👉 *👥 Video calls:* [Quiz AI Rasmiy Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "👋 *Hello, {name}!*\n"
+            "🎓 *Quiz AI* — An app that creates tests and slides using artificial intelligence.\n\n"
+            "✨ *App features:*\n"
+            "🤖 Create tests and slides from text, PDF or DOCX using AI.\n"
+            "📚 Save and take quizzes in the Library.\n"
+            "🌐 Public quizzes.\n"
+            "🗂 Flashcards for revision.\n"
+            "👥 Join groups and participate in group quizzes.\n"
+            "👨‍🏫 Professional tools for teachers.\n"
+            "📊 Easy results viewing and analysis.\n"
+            "🔊 Sound and vibration settings.\n"
+            "🌍 Uzbek, Russian and English languages.\n"
+            "🆓 *Free (every 30 days):* AI quizzes — {quiz_limit}, public quizzes — {public_limit}, flashcards — {flashcard_limit}, reports — {referat_limit}.\n"
+            "👑 *Premium:* unlimited usage.\n\n"
+            "📌 *Note:* In the Premium section, when you click on the «Activate tariffs» button, a new window opens. Click the «Send receipt» button in this window — this will return you to the bot. Then send the payment receipt in the form of a photo or screenshot.\n\n"
+            "💬 *Our official group:* [Quiz AI Official Chat](https://t.me/Quiz_AI_Chat)\n\n"
+            "🔴 *Methods for creating tests, slides and getting Premium in the app have been posted in our group as a video, please check them out.*\n\n"
         ),
         "open_app": "Open App 📱",
         "payment_prompt": (
@@ -729,6 +792,56 @@ def init_db():
     cursor.execute("UPDATE users SET status = 'Oddiy foydalanuvchi' WHERE status IS NULL;")
     cursor.execute("UPDATE users SET premium_until = 0 WHERE premium_until IS NULL;")
     cursor.execute("UPDATE users SET plan_key = '' WHERE plan_key IS NULL;")
+
+    # Referat limitlari, bonuslar va ishlar tarixi — mavjud users/billing jadvallaridan alohida.
+    cursor.execute("""CREATE TABLE IF NOT EXISTS referat_usage (
+        user_id INTEGER NOT NULL, cycle_key TEXT NOT NULL, used_count INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id, cycle_key))""")
+    # Eski SQLite bazalarida referat_usage jadvali boshqa sxemada bo'lishi mumkin.
+    # Eski sarflangan limitlarni yo'qotmasdan, jadvalni yangi composite PK bilan
+    # qayta tuzamiz. Legacy sarf alohida cycle_key='legacy' sifatida saqlanadi.
+    referat_usage_columns = {
+        row[1] for row in cursor.execute("PRAGMA table_info(referat_usage)").fetchall()
+    }
+    referat_usage_pk = [
+        row[1] for row in sorted(
+            cursor.execute("PRAGMA table_info(referat_usage)").fetchall(),
+            key=lambda item: item[5] if item[5] else 999,
+        ) if row[5]
+    ]
+    if not {"user_id", "cycle_key", "used_count", "updated_at"}.issubset(referat_usage_columns) or referat_usage_pk != ["user_id", "cycle_key"]:
+        if "user_id" not in referat_usage_columns:
+            raise RuntimeError("referat_usage jadvalida user_id ustuni topilmadi")
+        legacy_count_expr = "COALESCE(used_count, 0)" if "used_count" in referat_usage_columns else "0"
+        legacy_updated_expr = "COALESCE(updated_at, 0)" if "updated_at" in referat_usage_columns else "0"
+        legacy_cycle_expr = "COALESCE(cycle_key, 'legacy')" if "cycle_key" in referat_usage_columns else "'legacy'"
+        cursor.execute("DROP TABLE IF EXISTS referat_usage_migration")
+        cursor.execute("""CREATE TABLE referat_usage_migration (
+            user_id INTEGER NOT NULL,
+            cycle_key TEXT NOT NULL,
+            used_count INTEGER NOT NULL DEFAULT 0,
+            updated_at INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY(user_id, cycle_key)
+        )""")
+        cursor.execute(
+            f"""INSERT INTO referat_usage_migration(user_id, cycle_key, used_count, updated_at)
+                SELECT user_id, {legacy_cycle_expr}, SUM({legacy_count_expr}), MAX({legacy_updated_expr})
+                FROM referat_usage GROUP BY user_id, {legacy_cycle_expr}"""
+        )
+        cursor.execute("DROP TABLE referat_usage")
+        cursor.execute("ALTER TABLE referat_usage_migration RENAME TO referat_usage")
+        logging.info("Referat DB migratsiyasi: referat_usage eski sxemadan composite PK sxemasiga o'tkazildi; eski sarf saqlandi")
+    cursor.execute("""CREATE TABLE IF NOT EXISTS referat_bonus_wallets (
+        user_id INTEGER PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0),
+        updated_at INTEGER NOT NULL DEFAULT 0)""")
+    cursor.execute("""CREATE TABLE IF NOT EXISTS referat_bonus_transactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, amount INTEGER NOT NULL,
+        transaction_type TEXT NOT NULL, reference TEXT NOT NULL UNIQUE, description TEXT DEFAULT '',
+        admin_id INTEGER DEFAULT 0, created_at INTEGER NOT NULL)""")
+    cursor.execute("""CREATE TABLE IF NOT EXISTS referat_jobs (
+        job_id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, cycle_key TEXT NOT NULL,
+        quota_source TEXT NOT NULL, status TEXT NOT NULL, title TEXT DEFAULT '',
+        created_at INTEGER NOT NULL, completed_at INTEGER DEFAULT 0)""")
 
     cursor.execute("""CREATE TABLE IF NOT EXISTS flashcards (
         id TEXT PRIMARY KEY,
@@ -1182,6 +1295,16 @@ async def telegram_webapp_auth_middleware(request: Request, call_next):
                 ticket_valid = slide_ticket["uses"] <= 10
         if not ticket_valid:
             return JSONResponse(status_code=401, content={"detail": "Slayd yuklash havolasi yaroqsiz yoki muddati tugagan."})
+        return await call_next(request)
+
+    # Referat fayli qisqa muddatli tasodifiy token bilan himoyalangan; Android downloader initData yubormaydi.
+    if path.startswith("/api/referat/download/") and request.method == "GET":
+        token = path.rstrip("/").split("/")[-2]
+        with _REFERAT_DOWNLOAD_LOCK:
+            ticket = _REFERAT_DOWNLOAD_FILES.get(token)
+            valid = bool(ticket and ticket.get("expires_at", 0) >= time.time())
+        if not valid:
+            return JSONResponse(status_code=401, content={"detail":"Referat yuklash havolasi yaroqsiz yoki muddati tugagan."})
         return await call_next(request)
 
     # Teacher yuklash chiptasi faqat o'zining aniq URL yo'lida va qisqa muddat ishlaydi.
@@ -1890,7 +2013,7 @@ def send_welcome(message):
     add_user_to_db(user_id)
     user_lang = get_user_lang(user_id)
 
-    welcome_text = MESSAGES[user_lang]["welcome"].format(name=message.from_user.first_name, quiz_limit=format_free_limit(FREE_QUIZ_LIMIT, user_lang), public_limit=format_free_limit(FREE_PUBLIC_LIMIT, user_lang), flashcard_limit=format_free_limit(FREE_FLASHCARD_LIMIT, user_lang))
+    welcome_text = MESSAGES[user_lang]["welcome"].format(name=message.from_user.first_name, quiz_limit=format_free_limit(FREE_QUIZ_LIMIT, user_lang), public_limit=format_free_limit(FREE_PUBLIC_LIMIT, user_lang), flashcard_limit=format_free_limit(FREE_FLASHCARD_LIMIT, user_lang), referat_limit=format_free_limit(REFERAT_FREE_LIMIT, user_lang))
 
     markup = telebot.types.ReplyKeyboardMarkup(resize_keyboard=True)
     # Admin uchun yordam tugmasi faqat uning shaxsiy chatida ko'rsatiladi.
@@ -2970,6 +3093,39 @@ def admin_bonus_revoke_command(message):
     bot.send_message(message.chat.id, f"✅ Admin Bonus bekor qilindi: {target_id}")
 
 
+@bot.message_handler(commands=["referat_bonus"])
+def admin_referat_bonus_command(message):
+    if not _admin_only(message): return
+    parts=(message.text or "").split()
+    if len(parts)!=3:
+        bot.send_message(message.chat.id,"Format: /referat_bonus USER_ID MIQDOR\nMisol: /referat_bonus 123456789 3")
+        return
+    try: target_id,amount=int(parts[1]),int(parts[2])
+    except ValueError:
+        bot.send_message(message.chat.id,"❌ USER_ID va MIQDOR butun son bo‘lishi kerak."); return
+    ok,result=_referat_bonus_change(target_id,amount,int(message.from_user.id),"grant")
+    if not ok: bot.send_message(message.chat.id,"❌ Referat bonusi berilmadi: "+str(result)); return
+    bot.send_message(message.chat.id,f"✅ Referat bonusi berildi.\n👤 Foydalanuvchi: {target_id}\n➕ Bonus: {amount} ta\n💳 Yangi bonus balansi: {result} ta")
+    try: bot.send_message(target_id,f"🎁 Sizga administrator tomonidan {amount} ta Referat bonusi berildi!\n📄 Bonus balansingiz: {result} ta.")
+    except Exception: logging.exception("Referat bonusi haqida foydalanuvchiga xabar yuborilmadi | user=%s",target_id)
+
+
+@bot.message_handler(commands=["referat_bonus_revoke"])
+def admin_referat_bonus_revoke_command(message):
+    if not _admin_only(message): return
+    parts=(message.text or "").split()
+    if len(parts)!=3:
+        bot.send_message(message.chat.id,"Format: /referat_bonus_revoke USER_ID MIQDOR\nMisol: /referat_bonus_revoke 123456789 1"); return
+    try: target_id,amount=int(parts[1]),int(parts[2])
+    except ValueError:
+        bot.send_message(message.chat.id,"❌ USER_ID va MIQDOR butun son bo‘lishi kerak."); return
+    ok,result=_referat_bonus_change(target_id,amount,int(message.from_user.id),"revoke")
+    if not ok: bot.send_message(message.chat.id,"❌ Referat bonusi bekor qilinmadi: "+str(result)); return
+    bot.send_message(message.chat.id,f"✅ Referat bonusi bekor qilindi.\n👤 Foydalanuvchi: {target_id}\n➖ Bekor qilindi: {amount} ta\n💳 Qolgan bonus: {result} ta")
+    try: bot.send_message(target_id,f"ℹ️ Administrator {amount} ta Referat bonusini bekor qildi.\n📄 Qolgan bonus: {result} ta.")
+    except Exception: logging.exception("Referat bonusini bekor qilish haqida xabar yuborilmadi | user=%s",target_id)
+
+
 @bot.message_handler(commands=["payment_ai_status"])
 def admin_payment_ai_status(message):
     if not _admin_only(message):
@@ -3280,6 +3436,7 @@ def get_tariff_config():
                 "duration_unit": item["duration_unit"],
                 "names": item["names"],
                 "slide_credits": SLIDE_TARIFF_CREDITS.get(key, 0),
+                "referat_limit": REFERAT_TARIFF_LIMITS.get(key, 0),
             }
             for key, item in TARIFFS.items()
         },
@@ -3288,11 +3445,13 @@ def get_tariff_config():
             "quiz": None if FREE_QUIZ_LIMIT == -1 else FREE_QUIZ_LIMIT,
             "public": None if FREE_PUBLIC_LIMIT == -1 else FREE_PUBLIC_LIMIT,
             "flashcard": None if FREE_FLASHCARD_LIMIT == -1 else FREE_FLASHCARD_LIMIT,
+            "referat": None if REFERAT_FREE_LIMIT == -1 else REFERAT_FREE_LIMIT,
         },
         "free_limits_display": {
             "quiz": {lang: format_free_limit(FREE_QUIZ_LIMIT, lang) for lang in ("uz", "ru", "en")},
             "public": {lang: format_free_limit(FREE_PUBLIC_LIMIT, lang) for lang in ("uz", "ru", "en")},
             "flashcard": {lang: format_free_limit(FREE_FLASHCARD_LIMIT, lang) for lang in ("uz", "ru", "en")},
+            "referat": {lang: format_free_limit(REFERAT_FREE_LIMIT, lang) for lang in ("uz", "ru", "en")},
         },
     }
 
@@ -4329,6 +4488,300 @@ def _build_slide_pdf(deck, theme="modern"):
     return quiz_ai_branding.add_qr_to_pdf_bytes(output.getvalue(), feature="SLIDES")
 
 
+# =====================================================================
+# REFERAT MODULI — alohida limit, bonus, generator va yuklab olish oqimi
+# =====================================================================
+from modules.referat.generator import ReferatError, extract_source_text, generate_referat_content
+from modules.referat.document_builder import build_referat_docx, build_referat_pdf, extract_referat_toc_pages
+
+_REFERAT_DOWNLOAD_FILES = {}
+_REFERAT_DOWNLOAD_LOCK = threading.Lock()
+_REFERAT_DOWNLOAD_TTL = 30 * 60
+
+
+def _referat_cycle_and_limit(user_id: int):
+    conn = _connect_db()
+    try:
+        row = conn.execute("SELECT created_at,status,plan_key,premium_until FROM users WHERE user_id=?", (int(user_id),)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Foydalanuvchi bazadan topilmadi.")
+        created_at, status, plan_key, premium_until = row
+        now = int(time.time())
+        if is_active_paid_status(status or "", premium_until or 0):
+            key = get_plan_key(status or "", plan_key or "")
+            limit = int(REFERAT_TARIFF_LIMITS.get(key, 0))
+            cycle = f"premium:{key}:{int(premium_until or 0)}"
+            return cycle, limit, True
+        period = max(1, REFERAT_FREE_PERIOD_DAYS) * 86400
+        anchor = int(created_at or now)
+        cycle_no = max(0, (now - anchor) // period)
+        cycle_start = anchor + cycle_no * period
+        return f"free:{cycle_start}", int(REFERAT_FREE_LIMIT), False
+    finally:
+        conn.close()
+
+
+def _reserve_referat_job(user_id: int, job_id: str):
+    cycle, limit, paid = _referat_cycle_and_limit(user_id)
+    conn = _connect_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        # 'legacy' — migratsiyadan oldingi sarflangan limit. Uni joriy davrga
+        # qo'shib hisoblaymiz, shunda eski foydalanuvchilarga limit qayta berilmaydi.
+        row = conn.execute(
+            "SELECT COALESCE(SUM(used_count),0) FROM referat_usage "
+            "WHERE user_id=? AND cycle_key IN (?, 'legacy')",
+            (int(user_id), cycle),
+        ).fetchone()
+        used = int(row[0] or 0) if row else 0
+        source = "tariff" if paid else "free"
+        if limit == -1 or used < limit:
+            conn.execute(
+                """INSERT INTO referat_usage(user_id,cycle_key,used_count,updated_at)
+                   VALUES(?,?,?,?)
+                   ON CONFLICT(user_id,cycle_key) DO UPDATE
+                   SET used_count=used_count+1,updated_at=excluded.updated_at""",
+                (int(user_id), cycle, 1, int(time.time())),
+            )
+        else:
+            bonus = conn.execute("SELECT balance FROM referat_bonus_wallets WHERE user_id=?", (int(user_id),)).fetchone()
+            if not bonus or int(bonus[0] or 0) <= 0:
+                conn.rollback()
+                return False, {"reason":"limit_reached", "limit":limit, "used":used, "bonus":int(bonus[0] or 0) if bonus else 0}
+            conn.execute("UPDATE referat_bonus_wallets SET balance=balance-1,updated_at=? WHERE user_id=? AND balance>0", (int(time.time()), int(user_id)))
+            if conn.total_changes < 1:
+                conn.rollback(); return False, {"reason":"limit_reached", "limit":limit, "used":used, "bonus":0}
+            source = "bonus"
+        conn.execute("INSERT INTO referat_jobs(job_id,user_id,cycle_key,quota_source,status,created_at) VALUES(?,?,?,?, 'reserved',?)", (job_id,int(user_id),cycle,source,int(time.time())))
+        conn.commit()
+        logging.info("Referat limiti band qilindi | foydalanuvchi=%s | ish=%s | manba=%s | davr=%s | ishlatilgan=%s/%s", user_id, job_id, source, cycle, used + (1 if source != 'bonus' else 0), limit)
+        return True, {"reason":"ok", "source":source, "cycle":cycle, "limit":limit}
+    except Exception:
+        conn.rollback(); logging.exception("Referat limitini band qilishda xatolik | foydalanuvchi=%s | ish=%s", user_id, job_id)
+        return False, {"reason":"database_error"}
+    finally:
+        conn.close()
+
+
+def _finish_referat_job(job_id: str, success: bool, title: str = ""):
+    conn = _connect_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT user_id,cycle_key,quota_source,status FROM referat_jobs WHERE job_id=?", (job_id,)).fetchone()
+        if not row or row[3] != "reserved":
+            conn.rollback(); return False
+        user_id, cycle, source, _ = row
+        if not success:
+            if source == "bonus":
+                conn.execute("INSERT INTO referat_bonus_wallets(user_id,balance,updated_at) VALUES(?,1,?) ON CONFLICT(user_id) DO UPDATE SET balance=balance+1,updated_at=excluded.updated_at", (user_id,int(time.time())))
+            else:
+                conn.execute(
+                    "UPDATE referat_usage SET used_count=MAX(0,used_count-1),updated_at=? "
+                    "WHERE user_id=? AND cycle_key=?",
+                    (int(time.time()), user_id, cycle),
+                )
+        conn.execute("UPDATE referat_jobs SET status=?,title=?,completed_at=? WHERE job_id=?", ("completed" if success else "refunded",str(title)[:240],int(time.time()),job_id))
+        conn.commit()
+        logging.info("Referat ishi yakunlandi | foydalanuvchi=%s | ish=%s | holat=%s | limit_qaytarildi=%s", user_id, job_id, "muvaffaqiyatli" if success else "xatolik — limit qaytarildi", not success)
+        return True
+    except Exception:
+        conn.rollback(); logging.exception("Referat ishini yakunlashda xatolik | ish=%s", job_id); return False
+    finally:
+        conn.close()
+
+
+def _referat_bonus_change(user_id: int, amount: int, admin_id: int, action: str):
+    amount = int(amount)
+    if amount < 1 or amount > 1000: return False, "Miqdor 1 dan 1000 gacha bo‘lishi kerak."
+    add_user_to_db(int(user_id))
+    conn = _connect_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        ref = f"referat-admin:{action}:{admin_id}:{user_id}:{uuid.uuid4().hex}"
+        now = int(time.time())
+        if action == "grant":
+            conn.execute(
+                """INSERT INTO referat_bonus_wallets(user_id,balance,updated_at)
+                   VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE
+                   SET balance=balance+excluded.balance,updated_at=excluded.updated_at""",
+                (int(user_id), amount, now),
+            )
+            delta = amount
+        elif action == "revoke":
+            row = conn.execute(
+                "SELECT balance FROM referat_bonus_wallets WHERE user_id=?",
+                (int(user_id),),
+            ).fetchone()
+            current = int(row[0] or 0) if row else 0
+            if current < amount:
+                conn.rollback()
+                return False, f"Bekor qilish uchun bonus yetarli emas. Joriy bonus: {current} ta."
+            updated = conn.execute(
+                """UPDATE referat_bonus_wallets
+                   SET balance=balance-?, updated_at=?
+                   WHERE user_id=? AND balance>=?""",
+                (amount, now, int(user_id), amount),
+            )
+            if updated.rowcount != 1:
+                conn.rollback()
+                return False, "Bonus balansi o'zgargan. Qayta urinib ko'ring."
+            delta = -amount
+        else:
+            conn.rollback()
+            return False, "Noma'lum bonus amali."
+        conn.execute("INSERT INTO referat_bonus_transactions(user_id,amount,transaction_type,reference,description,admin_id,created_at) VALUES(?,?,?,?,?,?,?)", (int(user_id),delta,action,ref,"Referat bonusi: administrator amali",int(admin_id),now))
+        balance = conn.execute("SELECT balance FROM referat_bonus_wallets WHERE user_id=?", (int(user_id),)).fetchone()[0]
+        conn.commit(); logging.info("Referat admin bonusi | amal=%s | admin=%s | foydalanuvchi=%s | miqdor=%s | yangi_balans=%s", action,admin_id,user_id,amount,balance)
+        return True, int(balance)
+    except Exception:
+        conn.rollback(); logging.exception("Referat bonusini boshqarishda xatolik | admin=%s | user=%s",admin_id,user_id); return False,"Ma'lumotlar bazasida xatolik."
+    finally: conn.close()
+
+
+@app.get("/api/referat/config")
+def api_referat_config():
+    return {"status":"ok", "enabled":REFERAT_ENABLED, "free_limit":None if REFERAT_FREE_LIMIT == -1 else REFERAT_FREE_LIMIT,
+            "free_limit_display":{lang:format_free_limit(REFERAT_FREE_LIMIT,lang) for lang in ("uz","ru","en")},
+            "tariff_limits":REFERAT_TARIFF_LIMITS, "max_file_mb":REFERAT_MAX_FILE_MB}
+
+
+@app.get("/api/referat/status")
+def api_referat_status(request: Request, user_id: int):
+    if getattr(request.state,"telegram_user_id",None) != int(user_id): raise HTTPException(status_code=403,detail="Telegram foydalanuvchi ID mos kelmadi")
+    cycle, limit, paid = _referat_cycle_and_limit(user_id)
+    conn=_connect_db()
+    try:
+        row=conn.execute(
+            "SELECT COALESCE(SUM(used_count),0) FROM referat_usage "
+            "WHERE user_id=? AND cycle_key IN (?, 'legacy')",
+            (int(user_id),cycle),
+        ).fetchone()
+        bonus=conn.execute("SELECT balance FROM referat_bonus_wallets WHERE user_id=?",(int(user_id),)).fetchone()
+        used=int(row[0] or 0) if row else 0; bonus_count=int(bonus[0] or 0) if bonus else 0
+        remaining=None if limit == -1 else max(0,limit-used)
+        return {"status":"ok","limit":limit,"used":used,"remaining":remaining,"bonus":bonus_count,"paid":paid,"total_available":None if remaining is None else remaining+bonus_count}
+    finally: conn.close()
+
+
+@app.post("/api/referat/generate")
+def api_generate_referat(request: Request, user_id: int = Form(...), topic: str = Form(""),
+                         student_name: str = Form(""), university: str = Form(""), faculty: str = Form(""),
+                         group: str = Form(""), subject: str = Form(""), reviewer: str = Form(""),
+                         file: Optional[UploadFile] = File(None)):
+    if getattr(request.state,"telegram_user_id",None) != int(user_id): raise HTTPException(status_code=403,detail="Telegram foydalanuvchi ID mos kelmadi")
+    if not REFERAT_ENABLED: raise HTTPException(status_code=503,detail="Referat xizmati vaqtincha o‘chirilgan.")
+    if not GOOGLE_API_KEYS: raise HTTPException(status_code=503,detail="AI xizmati sozlanmagan.")
+    topic=(topic or "").strip(); topic=topic[:REFERAT_MAX_TOPIC_CHARS]
+    fields={"student_name":student_name,"university":university,"faculty":faculty,"group":group,"subject":subject,"reviewer":reviewer}
+    fields={k:str(v or "").strip()[:180] for k,v in fields.items()}
+    source_text=""
+    if file is not None and file.filename:
+        raw=file.file.read()
+        if len(raw)>REFERAT_MAX_FILE_MB*1024*1024: raise HTTPException(status_code=413,detail=f"Fayl hajmi {REFERAT_MAX_FILE_MB} MB limitdan oshdi.")
+        try: source_text=extract_source_text(raw,Path(file.filename).name,REFERAT_MAX_PDF_PAGES,REFERAT_MAX_SOURCE_CHARS)
+        except ReferatError as exc: raise HTTPException(status_code=400,detail=str(exc))
+    if not topic and not source_text: raise HTTPException(status_code=400,detail="Referat mavzusini kiriting yoki PDF/DOCX fayl yuklang.")
+    job_id=uuid.uuid4().hex
+    reserved, info=_reserve_referat_job(user_id,job_id)
+    if not reserved:
+        if info.get("reason")=="limit_reached": raise HTTPException(status_code=402,detail=f"Referat limiti tugagan. Tarif limiti: {info.get('limit')}; ishlatilgan: {info.get('used')}; bonus: {info.get('bonus')}.")
+        raise HTTPException(status_code=500,detail="Referat limitini tekshirishda xatolik yuz berdi.")
+    logging.info("Referat yaratish boshlandi | foydalanuvchi=%s | ish=%s | mavzu_bor=%s | manba_bor=%s | manba_hajmi=%s",user_id,job_id,bool(topic),bool(source_text),len(source_text))
+    acquired=False
+    queue_acquired=False
+    try:
+        # Referat ham testlar bilan bir xil umumiy navbat slotidan o'tadi.
+        with _ai_monitor_lock:
+            _ai_monitor_state["waiting_for_queue"] += 1
+        queue_acquired=ai_queue_slots.acquire(timeout=AI_TOTAL_TIMEOUT)
+        with _ai_monitor_lock:
+            _ai_monitor_state["waiting_for_queue"] = max(0, _ai_monitor_state["waiting_for_queue"] - 1)
+            if queue_acquired:
+                _ai_monitor_state["accepted_requests"] += 1
+        if not queue_acquired:
+            raise RuntimeError("AI umumiy navbatida kutish vaqti tugadi")
+        _maybe_alert_ai_queue_load()
+        acquired=gemini_semaphore.acquire(timeout=max(1,AI_REQUEST_TIMEOUT))
+        if not acquired: raise RuntimeError("AI parallel so'rov o'rnini kutish vaqti tugadi")
+        start=_next_generation_key_start(len(GOOGLE_API_KEYS)); content=None; last_error=None
+        model_chain = list(dict.fromkeys((GEMINI_MODEL, GEMINI_FALLBACK_MODEL)))
+        # Asosiy modelda provider-wide 5xx bo'lsa, kalitlarni bekorga aylantirmay zaxiraga o'tamiz.
+        for model_pos, model_name in enumerate(model_chain):
+            key_attempts = 0
+            provider_503_count = 0
+            for offset in range(len(GOOGLE_API_KEYS)):
+                key_index=(start+offset)%len(GOOGLE_API_KEYS)
+                key_attempts += 1
+                try:
+                    client=genai.Client(api_key=GOOGLE_API_KEYS[key_index],http_options=genai_types.HttpOptions(timeout=AI_REQUEST_TIMEOUT*1000))
+                    content=generate_referat_content(client=client,model=model_name,topic=topic,source_text=source_text,**fields,max_output_tokens=REFERAT_MAX_OUTPUT_TOKENS,max_attempts=2)
+                    logging.info("Referat AI modeli muvaffaqiyatli ishladi | ish=%s | model=%s | kalit_tartib=%s",job_id,model_name,key_index+1)
+                    break
+                except ReferatError as exc:
+                    # JSON/tuzilma xatosi kalit xatosi emas; keyingi modelga bir marta imkon beramiz.
+                    last_error=exc
+                    logging.warning("Referat javobi talabga mos kelmadi | ish=%s | model=%s | sabab=%s",job_id,model_name,_safe_ai_error_text(exc))
+                    break
+                except Exception as exc:
+                    last_error=exc
+                    status_code=_ai_http_status_code(exc)
+                    logging.warning("Referat AI so'rovi bajarilmadi | ish=%s | model=%s | kalit_tartib=%s | http=%s | sabab=%s",job_id,model_name,key_index+1,status_code,_safe_ai_error_text(exc))
+                    if status_code in (500,502,503,504):
+                        provider_503_count += 1
+                        # 5xx ko'pincha model/server yuklamasi; bir model uchun ko'pi bilan 2 urinish.
+                        if provider_503_count >= 2 or key_attempts >= 2:
+                            logging.warning("Gemini modelida vaqtinchalik server yuklamasi aniqlandi; keyingi modelga o'tilmoqda | ish=%s | model=%s | http=%s",job_id,model_name,status_code)
+                            break
+                        time.sleep(1.0)
+                        continue
+                    # 429/401 kabi kalitga bog'liq xatolarda keyingi kalitni tekshirish mumkin.
+                    if status_code == 429:
+                        continue
+                    # Noma'lum xatolarda barcha kalitlarni ketma-ket urmasdan modelni almashtiramiz.
+                    break
+            if content is not None:
+                break
+            if model_pos == len(model_chain)-1:
+                logging.error("Asosiy va zaxira Gemini modellari bilan natija olinmadi | ish=%s",job_id)
+        if content is None: raise RuntimeError(_safe_ai_error_text(last_error or "AI javob bermadi"))
+        meta=dict(fields)
+        # PDF sahifalanishi mundarija uchun asosiy manba; Word'ga tayyor raqamlar beriladi.
+        pdf_bytes=build_referat_pdf(content,meta,quiz_ai_branding)
+        toc_pages=extract_referat_toc_pages(pdf_bytes,content)
+        docx_bytes=build_referat_docx(content,meta,quiz_ai_branding,toc_pages=toc_pages)
+        safe_title=re.sub(r"[^A-Za-z0-9_-]+","_",content.get("title","referat")).strip("_")[:60] or "quiz_ai_referat"
+        token=secrets.token_urlsafe(32)
+        with _REFERAT_DOWNLOAD_LOCK:
+            now=time.time()
+            for old in [k for k,v in _REFERAT_DOWNLOAD_FILES.items() if v["expires_at"]<=now]: _REFERAT_DOWNLOAD_FILES.pop(old,None)
+            _REFERAT_DOWNLOAD_FILES[token]={"expires_at":now+_REFERAT_DOWNLOAD_TTL,
+                "docx":{"filename":safe_title+".docx","mime":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","data":docx_bytes},
+                "pdf":{"filename":safe_title+".pdf","mime":"application/pdf","data":pdf_bytes}}
+        _finish_referat_job(job_id,True,content.get("title",""))
+        logging.info("Referat muvaffaqiyatli yaratildi | foydalanuvchi=%s | ish=%s | sarlavha=%s | docx_bayt=%s | pdf_bayt=%s",user_id,job_id,content.get("title",""),len(docx_bytes),len(pdf_bytes))
+        return {"status":"ok","job_id":job_id,"title":content.get("title","Referat"),"files":{
+            "docx":{"filename":safe_title+".docx","url":f"/api/referat/download/{token}/docx"},
+            "pdf":{"filename":safe_title+".pdf","url":f"/api/referat/download/{token}/pdf"}}}
+    except Exception as exc:
+        _finish_referat_job(job_id,False)
+        logging.exception("Referat yaratishda xatolik | foydalanuvchi=%s | ish=%s | sabab=%s",user_id,job_id,_safe_ai_error_text(exc))
+        raise HTTPException(status_code=502,detail="Referat yaratilmadi. Sarflangan limit yoki bonus balansga qaytarildi.")
+    finally:
+        if acquired: gemini_semaphore.release()
+        if queue_acquired: ai_queue_slots.release()
+
+
+@app.get("/api/referat/download/{token}/{file_format}")
+def api_download_referat_file(token: str, file_format: str):
+    if file_format not in ("pdf","docx"): raise HTTPException(status_code=404,detail="Fayl topilmadi")
+    with _REFERAT_DOWNLOAD_LOCK:
+        item=_REFERAT_DOWNLOAD_FILES.get(token)
+        if not item or item["expires_at"]<=time.time(): _REFERAT_DOWNLOAD_FILES.pop(token,None); item=None
+        file_item=item.get(file_format) if item else None
+    if not file_item: raise HTTPException(status_code=404,detail="Referat fayli muddati tugagan yoki topilmadi")
+    return Response(content=file_item["data"],media_type=file_item["mime"],headers={"Content-Disposition":f'attachment; filename="{file_item["filename"]}"',"Cache-Control":"no-store"})
+
+
 # Slayd fayllari Telegram WebView'da barqaror yuklanishi uchun qisqa muddatli saqlanadi.
 _SLIDES_DOWNLOAD_FILES = {}
 _SLIDES_DOWNLOAD_LOCK = threading.Lock()
@@ -4433,28 +4886,57 @@ def api_generate_slides(
     deadline = time.monotonic() + max(60, min(600, int(os.getenv("SLIDE_GENERATION_TIMEOUT", "180"))))
     deck = None; last_error = None
     start_index = _next_generation_key_start(len(GOOGLE_API_KEYS))
+    queue_acquired = False
+    acquired = False
     try:
+        # Slaydlar ham Test va Referat bilan umumiy AI navbatidan foydalanadi.
+        with _ai_monitor_lock:
+            _ai_monitor_state["waiting_for_queue"] += 1
+        queue_acquired = ai_queue_slots.acquire(timeout=max(1, deadline-time.monotonic()))
+        with _ai_monitor_lock:
+            _ai_monitor_state["waiting_for_queue"] = max(0, _ai_monitor_state["waiting_for_queue"] - 1)
+            if queue_acquired:
+                _ai_monitor_state["accepted_requests"] += 1
+        if not queue_acquired:
+            raise RuntimeError("AI umumiy navbatida kutish vaqti tugadi")
+        _maybe_alert_ai_queue_load()
         acquired = gemini_semaphore.acquire(timeout=max(1, deadline-time.monotonic()))
-        if not acquired: raise RuntimeError("AI navbatida kutish vaqti tugadi")
+        if not acquired:
+            if queue_acquired:
+                ai_queue_slots.release()
+                queue_acquired = False
+            raise RuntimeError("AI parallel so'rov o'rnini kutish vaqti tugadi")
         try:
             for offset in range(len(GOOGLE_API_KEYS)):
                 if time.monotonic() >= deadline: break
                 key_index = (start_index + offset) % len(GOOGLE_API_KEYS)
                 try:
                     client = genai.Client(api_key=GOOGLE_API_KEYS[key_index], http_options=genai_types.HttpOptions(timeout=max(1000, int((deadline-time.monotonic())*1000))))
-                    response = client.models.generate_content(
-                        model=os.getenv("SLIDE_AI_MODEL", GEMINI_FALLBACK_MODEL), contents=prompt,
-                        config=genai_types.GenerateContentConfig(response_mime_type="application/json", response_schema=SlideDeckSchema, temperature=.35, max_output_tokens=12000),
-                    )
-                    if not response or not response.text: raise RuntimeError("AI bo'sh javob qaytardi")
-                    deck = SlideDeckSchema.model_validate_json(response.text)
-                    if len(deck.slides) != slide_count: raise RuntimeError(f"Slaydlar soni mos emas: {len(deck.slides)}/{slide_count}")
-                    break
+                    for model_name in dict.fromkeys((GEMINI_MODEL, GEMINI_FALLBACK_MODEL)):
+                        try:
+                            response = client.models.generate_content(
+                                model=model_name, contents=prompt,
+                                config=genai_types.GenerateContentConfig(response_mime_type="application/json", response_schema=SlideDeckSchema, temperature=.35, max_output_tokens=12000),
+                            )
+                            if not response or not response.text: raise RuntimeError("AI bo'sh javob qaytardi")
+                            candidate_deck = SlideDeckSchema.model_validate_json(response.text)
+                            if len(candidate_deck.slides) != slide_count: raise RuntimeError(f"Slaydlar soni mos emas: {len(candidate_deck.slides)}/{slide_count}")
+                            deck = candidate_deck
+                            logging.info("Slaydlar AI orqali yaratildi | ish=%s | model=%s | kalit_tartib=%s",job_id,model_name,key_index+1)
+                            break
+                        except Exception as exc:
+                            last_error = exc
+                            logging.warning("Slayd AI urinish muvaffaqiyatsiz | ish=%s | model=%s | kalit_tartib=%s | sabab=%s",job_id,model_name,key_index+1,_safe_ai_error_text(exc))
+                    if deck is not None:
+                        break
                 except Exception as exc:
                     last_error = exc
-                    logging.warning("Slayd Gemini urinish muvaffaqiyatsiz | kalit_indeksi=%s | sabab=%s", key_index+1, _safe_ai_error_text(exc))
+                    logging.warning("Slayd Gemini mijozini tayyorlashda xato | ish=%s | kalit_tartib=%s | sabab=%s",job_id,key_index+1,_safe_ai_error_text(exc))
         finally:
-            gemini_semaphore.release()
+            if acquired:
+                gemini_semaphore.release()
+            if queue_acquired:
+                ai_queue_slots.release()
         if deck is None: raise RuntimeError(_safe_ai_error_text(last_error or "Gemini so'rovi bajarilmadi"))
         deck = _ensure_slide_visuals(deck)
         allowed_slide_themes = ("modern", "minimal", "academic", "creative", "tech", "business", "infographic", "nature", "elegant")
@@ -5110,6 +5592,22 @@ def _safe_ai_error_text(error):
     )
     message = re.sub(r"(?i)bearer\s+[A-Za-z0-9._~+/-]+=*", "Bearer [MAXFIY]", message)
     return message[:180]
+
+
+def _ai_http_status_code(error):
+    """Gemini exceptiondan HTTP holat kodini xavfsiz ajratadi."""
+    for attr in ("code", "status_code", "http_status"):
+        value = getattr(error, attr, None)
+        try:
+            if value is not None:
+                number = int(value)
+                if 400 <= number <= 599:
+                    return number
+        except (TypeError, ValueError):
+            pass
+    message = _safe_ai_error_text(error)
+    match = re.search(r"\b(429|500|502|503|504)\b", message)
+    return int(match.group(1)) if match else None
 
 
 def _maybe_alert_ai_queue_load():
@@ -7497,6 +7995,8 @@ def _admin_panel_bonus_markup():
         telebot.types.InlineKeyboardButton("🎁 Oddiy Premium bonus", callback_data="adminpanel:guide:bonus"),
         telebot.types.InlineKeyboardButton("👨‍🏫 O‘qituvchi bonusi", callback_data="adminpanel:guide:bonus_teacher"),
         telebot.types.InlineKeyboardButton("💎 Slayd kreditlari bonusi", callback_data="adminpanel:guide:bonus_credits"),
+        telebot.types.InlineKeyboardButton("📄 Referat bonusi — berish", callback_data="adminpanel:guide:referat_bonus"),
+        telebot.types.InlineKeyboardButton("📄 Referat bonusi — bekor qilish", callback_data="adminpanel:guide:referat_bonus_revoke"),
         telebot.types.InlineKeyboardButton("🗑 Bonusni bekor qilish", callback_data="adminpanel:guide:bonus_revoke"),
         telebot.types.InlineKeyboardButton("⬅️ Asosiy menyu", callback_data="adminpanel:home"),
     )
@@ -7517,7 +8017,7 @@ def admin_help_panel_command(message):
         "🖥 Monitoring — AI navbati sozlamalari va SQLite ulanishi.\n"
         "🗄 Baza — SQLite holati yoki backup yuklab olish.\n"
         "📢 Ommaviy xabar — matnni tayyorlash, ko‘rish va tasdiqlash.\n"
-        "🎁 Bonuslar — Premium, Teacher va Slayd kreditlarini alohida boshqarish.\n\n"
+        "🎁 Bonuslar — Premium, Teacher, Slayd kreditlari va Referat bonuslarini alohida boshqarish.\n\n"
         "🔐 Ushbu menyu faqat administrator uchun ochiq."
     )
     bot.send_message(message.chat.id, text, parse_mode="HTML", reply_markup=_admin_panel_main_markup())
@@ -7560,6 +8060,8 @@ def admin_help_panel_callback(call):
             "bonus_teacher": "👨‍🏫 <b>O‘qituvchi bonusi</b>\nFormat: <code>/bonus_teacher USER_ID KUN</code>\nMisol: <code>/bonus_teacher 123456789 30</code>",
             "bonus_credits": "💎 <b>Slayd kreditlari bonusi</b>\nFormat: <code>/bonus_credits USER_ID KREDIT</code>\nMisol: <code>/bonus_credits 123456789 50</code>\nBu bonus Premium va test limitlaridan alohida hisoblanadi.",
             "bonus_revoke": "🗑 <b>Bonusni bekor qilish</b>\nFormat: <code>/bonus_revoke USER_ID</code>\nMisol: <code>/bonus_revoke 123456789</code>",
+            "referat_bonus": "📄 <b>Referat bonusini berish</b>\nFormat: <code>/referat_bonus USER_ID MIQDOR</code>\nMisol: <code>/referat_bonus 123456789 3</code>",
+            "referat_bonus_revoke": "🗑 <b>Referat bonusini bekor qilish</b>\nFormat: <code>/referat_bonus_revoke USER_ID MIQDOR</code>\nMisol: <code>/referat_bonus_revoke 123456789 1</code>",
         }
         bot.answer_callback_query(call.id)
         bot.send_message(call.message.chat.id, guide_texts.get(value, "Buyruq topilmadi."), parse_mode="HTML", reply_markup=telebot.types.InlineKeyboardMarkup().add(telebot.types.InlineKeyboardButton("⬅️ Admin Panel", callback_data="adminpanel:home")))
