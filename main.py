@@ -422,7 +422,7 @@ SLIDE_TARIFF_CREDITS = {
 REFERAT_ENABLED = os.getenv("REFERAT_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
 try:
     _referat_free_raw = int(os.getenv("FREE_REFERAT_LIMIT", "1").strip())
-    REFERAT_FREE_LIMIT = _referat_free_raw if (_referat_free_raw == -1 or _referat_free_raw >= 1) else 1
+    REFERAT_FREE_LIMIT = _referat_free_raw if (_referat_free_raw == -1 or _referat_free_raw >= 0) else 1
 except (TypeError, ValueError):
     REFERAT_FREE_LIMIT = 1
 REFERAT_FREE_PERIOD_DAYS = _env_positive_int("FREE_REFERAT_PERIOD_DAYS", 30)
